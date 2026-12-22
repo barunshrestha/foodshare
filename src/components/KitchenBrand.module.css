@@ -1,0 +1,27 @@
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fs-space-2);
+}
+
+.kicker {
+  margin: 0;
+  color: var(--fs-color-ink-secondary);
+  font-size: var(--fs-text-label-size);
+  line-height: var(--fs-text-label-line);
+  font-weight: var(--fs-text-label-weight);
+  letter-spacing: var(--fs-text-label-tracking);
+  text-transform: uppercase;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--fs-text-section-size);
+  line-height: var(--fs-text-section-line);
+  font-weight: var(--fs-text-section-weight);
+}
+
+.note {
+  margin: 0;
+  color: var(--fs-color-ink-secondary);
+}

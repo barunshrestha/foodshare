@@ -1,0 +1,26 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fs-space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-text-title-size);
+  line-height: var(--fs-text-title-line);
+  font-weight: var(--fs-text-title-weight);
+  letter-spacing: var(--fs-text-title-tracking);
+}
+
+.body {
+  margin: 0;
+  color: var(--fs-color-ink-secondary);
+}
+
+.card {
+  padding: var(--fs-space-4);
+  border: 1px solid var(--fs-color-border);
+  border-radius: var(--fs-radius-card);
+  background: var(--fs-color-surface);
+  box-shadow: var(--fs-shadow-card);
+}
