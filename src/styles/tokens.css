@@ -1,0 +1,124 @@
+:root {
+  /* Brand */
+  --fs-color-primary: #ff3008;
+  --fs-color-primary-hover: #d92605;
+  --fs-color-primary-pressed: #b81f04;
+  --fs-color-primary-tint: #fff0ed;
+  --fs-color-on-primary: #ffffff;
+
+  /* Canvas and surfaces */
+  --fs-color-canvas: #ffffff;
+  --fs-color-surface: #f7f7f7;
+  --fs-color-surface-strong: #efefef;
+  --fs-color-border: #e7e7e7;
+  --fs-color-border-strong: #d6d6d6;
+
+  /* Ink */
+  --fs-color-ink: #191919;
+  --fs-color-ink-secondary: #606060;
+  --fs-color-ink-tertiary: #767676;
+  --fs-color-ink-inverse: #ffffff;
+
+  /* Semantic status */
+  --fs-color-fresh: #00872f;
+  --fs-color-fresh-tint: #e8f6ed;
+  --fs-color-expiring: #c86d00;
+  --fs-color-expiring-tint: #fff4e5;
+  --fs-color-urgent: #d91400;
+  --fs-color-urgent-tint: #fdecea;
+  --fs-color-info: #0b6bcb;
+  --fs-color-info-tint: #eaf3fc;
+
+  /* Overlay */
+  --fs-color-scrim: rgba(25, 25, 25, 0.48);
+  --fs-color-focus: #191919;
+
+  /* Type */
+  --fs-font-sans: "TT Norms Pro", "Avenir Next", "Segoe UI", Inter, system-ui,
+    -apple-system, sans-serif;
+  --fs-font-numeric: var(--fs-font-sans);
+  --fs-text-display-size: 32px;
+  --fs-text-display-line: 36px;
+  --fs-text-display-weight: 800;
+  --fs-text-display-tracking: -0.03em;
+  --fs-text-title-size: 24px;
+  --fs-text-title-line: 28px;
+  --fs-text-title-weight: 800;
+  --fs-text-title-tracking: -0.025em;
+  --fs-text-section-size: 20px;
+  --fs-text-section-line: 24px;
+  --fs-text-section-weight: 700;
+  --fs-text-section-tracking: -0.02em;
+  --fs-text-card-title-size: 16px;
+  --fs-text-card-title-line: 20px;
+  --fs-text-card-title-weight: 700;
+  --fs-text-card-title-tracking: -0.01em;
+  --fs-text-body-size: 16px;
+  --fs-text-body-line: 22px;
+  --fs-text-body-weight: 400;
+  --fs-text-body-strong-weight: 600;
+  --fs-text-meta-size: 13px;
+  --fs-text-meta-line: 16px;
+  --fs-text-meta-weight: 500;
+  --fs-text-meta-tracking: 0.01em;
+  --fs-text-label-size: 12px;
+  --fs-text-label-line: 14px;
+  --fs-text-label-weight: 700;
+  --fs-text-label-tracking: 0.04em;
+  --fs-text-caption-size: 12px;
+  --fs-text-caption-line: 16px;
+  --fs-text-caption-weight: 400;
+
+  /* Spacing — 4px grid */
+  --fs-space-1: 4px;
+  --fs-space-2: 8px;
+  --fs-space-3: 12px;
+  --fs-space-4: 16px;
+  --fs-space-5: 20px;
+  --fs-space-6: 24px;
+  --fs-space-8: 32px;
+  --fs-space-10: 40px;
+  --fs-gutter-mobile: 16px;
+  --fs-gutter-desktop: 24px;
+  --fs-content-max: 1200px;
+
+  /* Radius */
+  --fs-radius-pill: 999px;
+  --fs-radius-card: 16px;
+  --fs-radius-card-compact: 12px;
+  --fs-radius-sheet: 16px 16px 0 0;
+  --fs-radius-control: 12px;
+
+  /* Elevation */
+  --fs-shadow-card: 0 1px 2px rgba(25, 25, 25, 0.06),
+    0 4px 12px rgba(25, 25, 25, 0.06);
+  --fs-shadow-sticky: 0 1px 0 var(--fs-color-border),
+    0 8px 16px rgba(25, 25, 25, 0.04);
+  --fs-shadow-sheet: 0 -8px 24px rgba(25, 25, 25, 0.12);
+  --fs-shadow-cta: 0 8px 20px rgba(255, 48, 8, 0.24);
+
+  /* Motion */
+  --fs-duration-hover: 120ms;
+  --fs-duration-chip: 200ms;
+  --fs-duration-sheet: 280ms;
+  --fs-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Touch */
+  --fs-touch-min: 44px;
+  --fs-button-height: 48px;
+  --fs-topbar-height: 64px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --fs-topbar-height: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fs-duration-hover: 0ms;
+    --fs-duration-chip: 0ms;
+    --fs-duration-sheet: 0ms;
+  }
+}
