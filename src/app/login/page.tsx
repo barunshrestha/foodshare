@@ -1,11 +1,17 @@
 import { LoginForm } from "@/app/login/LoginForm";
 import { getMagicLinkEnvStatus } from "@/lib/auth/config";
-import { getSession, isSignedIn } from "@/lib/auth/session";
+import { getSession } from "@/lib/auth/get-session";
+import { isSignedIn } from "@/lib/auth/session";
 import styles from "./page.module.css";
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ checkEmail?: string; error?: string }>;
+}) {
   const session = await getSession();
   const envStatus = getMagicLinkEnvStatus();
+  const params = await searchParams;
 
   return (
     <div className={`fs-page ${styles.page}`}>
@@ -16,7 +22,11 @@ export default async function LoginPage() {
           private.
         </p>
       ) : (
-        <LoginForm readyForMagicLink={envStatus.readyForMagicLink} />
+        <LoginForm
+          readyForMagicLink={envStatus.readyForMagicLink}
+          checkEmail={params.checkEmail === "1"}
+          authError={params.error}
+        />
       )}
     </div>
   );

@@ -30,6 +30,10 @@
   font: inherit;
 }
 
+.input:focus-visible {
+  border-color: var(--fs-color-focus);
+}
+
 .button {
   min-height: var(--fs-button-height);
   border: 0;
@@ -40,6 +44,14 @@
   font-weight: var(--fs-text-body-strong-weight);
 }
 
+.button:hover:not(:disabled) {
+  background: var(--fs-color-primary-hover);
+}
+
+.button:active:not(:disabled) {
+  background: var(--fs-color-primary-pressed);
+}
+
 .button:disabled {
   background: var(--fs-color-surface-strong);
   color: var(--fs-color-ink-tertiary);
@@ -48,4 +60,17 @@
 .note {
   margin: 0;
   color: var(--fs-color-ink-secondary);
+}
+
+.error {
+  margin: 0;
+  color: var(--fs-color-urgent);
+}
+
+.success {
+  margin: 0;
+  padding: var(--fs-space-4);
+  border-radius: var(--fs-radius-card-compact);
+  background: var(--fs-color-fresh-tint);
+  color: var(--fs-color-fresh);
 }

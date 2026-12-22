@@ -71,7 +71,8 @@
 }
 
 .navLink,
-.authLink {
+.authLink,
+.signOut {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -82,6 +83,18 @@
   text-decoration: none;
   font-size: var(--fs-text-meta-size);
   font-weight: var(--fs-text-body-strong-weight);
+}
+
+.signOut {
+  border: 1px solid var(--fs-color-border-strong);
+  background: var(--fs-color-canvas);
+  color: var(--fs-color-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.signOut:hover {
+  background: var(--fs-color-surface);
 }
 
 .navLink {

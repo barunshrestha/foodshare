@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { getSession, isSignedIn } from "@/lib/auth/session";
+import { signOutAction } from "@/app/login/actions";
+import { getSession } from "@/lib/auth/get-session";
+import { isSignedIn } from "@/lib/auth/session";
 import styles from "./AppShell.module.css";
 
 const NAV_LINKS = [
@@ -40,9 +42,16 @@ export async function AppShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
             {signedIn ? (
-              <Link className={styles.authLink} href="/profile">
-                Account
-              </Link>
+              <>
+                <Link className={styles.authLink} href="/profile">
+                  Account
+                </Link>
+                <form action={signOutAction}>
+                  <button className={styles.signOut} type="submit">
+                    Sign out
+                  </button>
+                </form>
+              </>
             ) : (
               <Link className={styles.authLink} href="/login">
                 Sign in

@@ -7,12 +7,32 @@ export type AuthSession = {
   publicKitchenBrand: PublicKitchenBrand | null;
 };
 
+export type AuthJsSessionLike = {
+  user?: {
+    id?: string | null;
+    email?: string | null;
+  } | null;
+} | null;
+
 /**
- * Session-aware shell helper.
- * Auth.js magic link is planned; until secrets and mail are configured the app stays signed out.
+ * Map an Auth.js session into the app session shape.
+ * Email stays on the private session object and must not be copied onto public kitchen payloads.
  */
-export async function getSession(): Promise<AuthSession | null> {
-  return null;
+export function mapAuthSession(
+  session: AuthJsSessionLike,
+): AuthSession | null {
+  const userId = session?.user?.id?.trim();
+  const email = session?.user?.email?.trim();
+
+  if (!userId || !email) {
+    return null;
+  }
+
+  return {
+    userId,
+    email,
+    publicKitchenBrand: null,
+  };
 }
 
 export function isSignedIn(session: AuthSession | null): session is AuthSession {

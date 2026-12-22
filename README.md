@@ -4,7 +4,7 @@ FoodShare is a Baltimore paid cook-to-order marketplace. A kitchen broadcasts a 
 
 Slogan: **Home made fresh food right out of the oven.**
 
-This repository now includes the Foundation scaffold: Next.js App Router, FoodShare design tokens, route shells, auth stub, Baltimore address fields, and the public kitchen brand vs private legal identity split.
+This repository now includes the Foundation scaffold: Next.js App Router, FoodShare design tokens, route shells, Auth.js magic-link sign-in, Baltimore address fields, and the public kitchen brand vs private legal identity split.
 
 ## Cursor skills
 
@@ -24,10 +24,24 @@ Locked MVP rules override older free-sharing copy in the skills.
 ```bash
 npm install
 cp .env.example .env.local
+```
+
+Generate `AUTH_SECRET` and keep it in `.env.local` only:
+
+```bash
+openssl rand -base64 32
+```
+
+Set `AUTH_URL` to the origin printed by the dev server. Magic-link callbacks fail if this does not match, for example `http://localhost:3000` or another local port.
+
+Create the local SQLite database, then start the app:
+
+```bash
+npx prisma db push
 npm run dev
 ```
 
-The app boots at [http://localhost:3000](http://localhost:3000) without a live email provider. Auth.js magic link is planned; required secrets are listed in `.env.example` only.
+The app can boot without a live email provider, but Sign in stays blocked until `AUTH_SECRET`, `DATABASE_URL`, and the SMTP fields are filled in `.env.local`. Do not put real secrets in `.env.example`. `AUTH_EMAIL_FROM` must be an address that SMTP account is allowed to send as. Gmail SMTP usually needs the full Gmail address as `EMAIL_SERVER_USER` and a Google App Password.
 
 ```bash
 npm test

@@ -1,11 +1,13 @@
 /**
- * Auth.js magic link is the planned sign-in method.
- * Secrets stay in environment variables. The app boots without a live email provider.
+ * Auth.js magic link is the sign-in method.
+ * Secrets stay in environment variables. The login form stays blocked until
+ * AUTH_SECRET, mail settings, and DATABASE_URL are present.
  */
 
 export type MagicLinkEnvStatus = {
   authSecretConfigured: boolean;
   emailProviderConfigured: boolean;
+  databaseConfigured: boolean;
   readyForMagicLink: boolean;
 };
 
@@ -17,10 +19,13 @@ export function getMagicLinkEnvStatus(): MagicLinkEnvStatus {
       process.env.EMAIL_SERVER_USER &&
       process.env.EMAIL_SERVER_PASSWORD,
   );
+  const databaseConfigured = Boolean(process.env.DATABASE_URL);
 
   return {
     authSecretConfigured,
     emailProviderConfigured,
-    readyForMagicLink: authSecretConfigured && emailProviderConfigured,
+    databaseConfigured,
+    readyForMagicLink:
+      authSecretConfigured && emailProviderConfigured && databaseConfigured,
   };
 }

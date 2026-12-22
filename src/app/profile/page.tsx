@@ -1,6 +1,7 @@
 import { BaltimoreAddressForm } from "@/components/BaltimoreAddressForm";
 import { PlaceholderPage } from "@/components/PlaceholderPage";
-import { getSession, isSignedIn } from "@/lib/auth/session";
+import { getSession } from "@/lib/auth/get-session";
+import { isSignedIn } from "@/lib/auth/session";
 
 export default async function ProfilePage() {
   const session = await getSession();
