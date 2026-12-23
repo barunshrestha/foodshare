@@ -1,30 +1,44 @@
-import { BaltimoreAddressForm } from "@/components/BaltimoreAddressForm";
+import Link from "next/link";
+import { KitchenProfileForm } from "@/app/kitchen/KitchenProfileForm";
 import { PlaceholderPage } from "@/components/PlaceholderPage";
 import { getSession } from "@/lib/auth/get-session";
 import { isSignedIn } from "@/lib/auth/session";
+import { getKitchenForUser } from "@/lib/kitchen/profile";
 
 export default async function KitchenPage() {
   const session = await getSession();
 
-  return (
-    <PlaceholderPage title="Your kitchen">
-      {isSignedIn(session) ? (
-        <>
-          <p>
-            Public brand:{" "}
-            {session.publicKitchenBrand?.brandName ?? "Brand not set yet"}
-          </p>
-          <p>
-            Legal identity stays private and is not shown on public kitchen
-            pages.
-          </p>
-          <BaltimoreAddressForm />
-        </>
-      ) : (
+  if (!isSignedIn(session)) {
+    return (
+      <PlaceholderPage title="Your kitchen">
         <p>
           Sign in to manage a kitchen. Public pages will show the kitchen brand,
-          not a legal name. License upload is a later task.
+          not a legal name.
         </p>
+        <p>
+          <Link href="/login">Sign in</Link>
+        </p>
+      </PlaceholderPage>
+    );
+  }
+
+  let kitchen = null;
+  let loadError = false;
+
+  try {
+    kitchen = await getKitchenForUser(session.userId);
+  } catch {
+    loadError = true;
+  }
+
+  return (
+    <PlaceholderPage title="Your kitchen">
+      {loadError ? (
+        <p role="alert">
+          Could not load the kitchen profile. Try again in a moment.
+        </p>
+      ) : (
+        <KitchenProfileForm kitchen={kitchen} sessionEmail={session.email} />
       )}
     </PlaceholderPage>
   );

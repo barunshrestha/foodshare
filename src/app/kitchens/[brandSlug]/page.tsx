@@ -1,6 +1,6 @@
 import { KitchenBrand } from "@/components/KitchenBrand";
 import { PlaceholderPage } from "@/components/PlaceholderPage";
-import { toPublicKitchenProfile } from "@/lib/identity";
+import { getPublicKitchenBySlug } from "@/lib/kitchen/profile";
 
 export default async function PublicKitchenPage({
   params,
@@ -8,23 +8,35 @@ export default async function PublicKitchenPage({
   params: Promise<{ brandSlug: string }>;
 }) {
   const { brandSlug } = await params;
-  const publicProfile = toPublicKitchenProfile({
-    userId: "shell-user",
-    brand: {
-      brandName: brandSlug.replace(/-/g, " "),
-      brandSlug,
-    },
-    legalIdentity: {
-      legalName: "Private legal name",
-      email: "private@example.com",
-      phone: null,
-    },
-    kitchenAddress: null,
-  });
+
+  let publicKitchen = null;
+  let loadError = false;
+
+  try {
+    publicKitchen = await getPublicKitchenBySlug(brandSlug);
+  } catch {
+    loadError = true;
+  }
+
+  if (loadError) {
+    return (
+      <PlaceholderPage title="Kitchen">
+        <p role="alert">Could not load this kitchen. Try again in a moment.</p>
+      </PlaceholderPage>
+    );
+  }
+
+  if (!publicKitchen) {
+    return (
+      <PlaceholderPage title="Kitchen">
+        <p>No kitchen found for this brand.</p>
+      </PlaceholderPage>
+    );
+  }
 
   return (
     <PlaceholderPage title="Kitchen">
-      <KitchenBrand brand={publicProfile} />
+      <KitchenBrand brand={publicKitchen} />
     </PlaceholderPage>
   );
 }

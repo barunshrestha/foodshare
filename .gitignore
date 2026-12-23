@@ -38,6 +38,9 @@ yarn-error.log*
 *.db
 *.db-journal
 
+# Private local avatar and license bytes. Postgres stores only the storage key.
+.data/
+
 # vercel
 .vercel
 

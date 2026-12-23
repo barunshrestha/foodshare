@@ -4,6 +4,23 @@
   gap: var(--fs-space-2);
 }
 
+.avatar,
+.avatarFallback {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--fs-radius-pill);
+  object-fit: cover;
+  background: var(--fs-color-surface-strong);
+}
+
+.avatarFallback {
+  display: grid;
+  place-items: center;
+  color: var(--fs-color-ink);
+  font-size: var(--fs-text-section-size);
+  font-weight: var(--fs-text-section-weight);
+}
+
 .kicker {
   margin: 0;
   color: var(--fs-color-ink-secondary);
@@ -21,7 +38,21 @@
   font-weight: var(--fs-text-section-weight);
 }
 
+.neighborhood,
 .note {
   margin: 0;
   color: var(--fs-color-ink-secondary);
+}
+
+.badge {
+  margin: 0;
+  align-self: flex-start;
+  padding: var(--fs-space-1) var(--fs-space-2);
+  border-radius: var(--fs-radius-pill);
+  background: var(--fs-color-fresh-tint);
+  color: var(--fs-color-fresh);
+  font-size: var(--fs-text-label-size);
+  line-height: var(--fs-text-label-line);
+  font-weight: var(--fs-text-label-weight);
+  letter-spacing: var(--fs-text-label-tracking);
 }

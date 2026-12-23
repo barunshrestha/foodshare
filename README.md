@@ -52,6 +52,8 @@ The app can boot without a live email provider, but Sign in stays blocked until 
 
 Exact kitchen coordinates stay private. Public pages use neighborhood text.
 
+Signed-in kitchens can save a brand, avatar, and Baltimore neighborhood at `/kitchen`, then upload a private license file. Public `/kitchens/[brandSlug]` pages show the brand, avatar, neighborhood, and the badge `License uploaded`. Avatar and license bytes stay on local private disk under `.data/uploads/` until object-storage credentials exist. A kitchen without a license upload cannot publish a paid broadcast.
+
 ```bash
 npm test
 npm run lint
