@@ -51,4 +51,14 @@ describe("toPublicKitchenProfile", () => {
       true,
     );
   });
+
+  it("detects exact coordinates on a public payload", () => {
+    assert.equal(
+      publicPayloadContainsPrivateIdentity({
+        brandName: "Oven Window Kitchen",
+        longitude: "-76.612200",
+      }),
+      true,
+    );
+  });
 });

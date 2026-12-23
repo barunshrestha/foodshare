@@ -46,7 +46,8 @@ describe("getMagicLinkEnvStatus", () => {
     process.env.EMAIL_SERVER_HOST = "smtp.example.com";
     process.env.EMAIL_SERVER_USER = "smtp-user";
     process.env.EMAIL_SERVER_PASSWORD = "smtp-password";
-    process.env.DATABASE_URL = "file:./dev.db";
+    process.env.DATABASE_URL =
+      "postgresql://foodshare:foodshare@localhost:5433/foodshare?schema=public";
 
     const status = getMagicLinkEnvStatus();
 
