@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --import ./scripts/register-ts-ext.mjs --test src/lib/*.test.ts src/lib/auth/*.test.ts src/lib/domain/*.test.ts src/lib/kitchen/*.test.ts src/lib/broadcast/*.test.ts src/lib/discovery/*.test.ts src/lib/geo/*.test.ts",
+    "test": "node --experimental-strip-types --import ./scripts/register-ts-ext.mjs --test src/lib/*.test.ts src/lib/auth/*.test.ts src/lib/domain/*.test.ts src/lib/kitchen/*.test.ts src/lib/broadcast/*.test.ts src/lib/discovery/*.test.ts src/lib/geo/*.test.ts src/lib/listing/*.test.ts",
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",

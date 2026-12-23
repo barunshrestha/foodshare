@@ -1,4 +1,9 @@
-import { PlaceholderPage } from "@/components/PlaceholderPage";
+import {
+  ListingDetail,
+  ListingNotFound,
+} from "@/components/listing/ListingDetail";
+import { readDiscoveryLocation } from "@/lib/discovery/location";
+import { loadPublicListingDetail } from "@/lib/listing/query";
 
 export default async function ListingDetailPage({
   params,
@@ -6,13 +11,21 @@ export default async function ListingDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const location = await readDiscoveryLocation();
+  const result = await loadPublicListingDetail({
+    id,
+    location,
+    claimerExclusions: [],
+  });
+
+  if (result.status === "not_found") {
+    return <ListingNotFound />;
+  }
 
   return (
-    <PlaceholderPage title="Listing">
-      <p>
-        Listing <span className="fs-numeric">{id}</span> is a placeholder. Detail
-        and ordering are later tasks.
-      </p>
-    </PlaceholderPage>
+    <ListingDetail
+      listing={result.listing}
+      allergenWarnings={result.allergenWarnings}
+    />
   );
 }
