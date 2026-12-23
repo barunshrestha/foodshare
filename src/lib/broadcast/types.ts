@@ -7,6 +7,18 @@ export const MEAL_PERIODS = [
 
 export type MealPeriod = (typeof MEAL_PERIODS)[number];
 
+export const DIETARY_OPTIONS = [
+  { code: "vegetarian", label: "Vegetarian" },
+  { code: "vegan", label: "Vegan" },
+  { code: "gluten_free", label: "Gluten-free" },
+  { code: "dairy_free", label: "Dairy-free" },
+  { code: "nut_free", label: "Nut-free" },
+  { code: "halal", label: "Halal" },
+  { code: "kosher", label: "Kosher" },
+] as const;
+
+export type DietaryCode = (typeof DIETARY_OPTIONS)[number]["code"];
+
 export const ALLERGEN_OPTIONS = [
   { code: "peanuts", label: "Peanuts" },
   { code: "tree_nuts", label: "Tree nuts" },
@@ -46,6 +58,7 @@ export type BroadcastDraftView = {
   allergensDeclared: boolean;
   noMajorAllergens: boolean;
   allergenCodes: string[];
+  dietaryCodes: string[];
   ingredientNames: string[];
   checklistAttested: boolean[];
   photoIds: string[];

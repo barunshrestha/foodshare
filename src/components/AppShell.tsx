@@ -29,12 +29,6 @@ export async function AppShell({ children }: { children: ReactNode }) {
           <Link className={styles.brand} href="/">
             FoodShare
           </Link>
-          <Link className={styles.location} href="/profile">
-            Baltimore, MD
-          </Link>
-          <Link className={styles.search} href="/search">
-            Search dishes, bakeries, produce
-          </Link>
           <nav className={styles.nav} aria-label="Primary">
             {NAV_LINKS.map((link) => (
               <Link key={link.href} className={styles.navLink} href={link.href}>

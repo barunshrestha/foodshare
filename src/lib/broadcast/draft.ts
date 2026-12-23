@@ -4,6 +4,7 @@ import { DomainRuleError } from "../domain/errors";
 import {
   ALLERGEN_OPTIONS,
   CHECKLIST_LABELS,
+  DIETARY_OPTIONS,
   MEAL_PERIODS,
   dollarsToCents,
   type BroadcastDraftView,
@@ -20,6 +21,7 @@ export type BroadcastDraftFields = {
   pickupInstructionsPrivate: string;
   ingredientNames: string[];
   allergenCodes: string[];
+  dietaryCodes: string[];
   noMajorAllergens: boolean;
   checklistAttested: boolean[];
   storeName: string;
@@ -44,6 +46,7 @@ export function readBroadcastDraftFields(
       .map((value) => String(value).trim())
       .filter(Boolean),
     allergenCodes: formData.getAll("allergenCode").map((value) => String(value)),
+    dietaryCodes: formData.getAll("dietaryCode").map((value) => String(value)),
     noMajorAllergens: formData.get("noMajorAllergens") === "on",
     checklistAttested: CHECKLIST_LABELS.map(
       (_, index) => formData.get(`checklist-${index}`) === "on",
@@ -63,6 +66,7 @@ export function validateBroadcastDraftFields(fields: BroadcastDraftFields): {
   pickupInstructionsPrivate: string | null;
   ingredientNames: string[];
   allergenCodes: string[];
+  dietaryCodes: string[];
   noMajorAllergens: boolean;
   allergensDeclared: boolean;
   checklistAttested: boolean[];
@@ -117,6 +121,10 @@ export function validateBroadcastDraftFields(fields: BroadcastDraftFields): {
   const allergenCodes = fields.allergenCodes.filter((code) =>
     allowedAllergens.has(code as (typeof ALLERGEN_OPTIONS)[number]["code"]),
   );
+  const allowedDietary = new Set(DIETARY_OPTIONS.map((option) => option.code));
+  const dietaryCodes = fields.dietaryCodes.filter((code) =>
+    allowedDietary.has(code as (typeof DIETARY_OPTIONS)[number]["code"]),
+  );
 
   if (fields.noMajorAllergens && allergenCodes.length > 0) {
     fieldErrors.allergens =
@@ -149,6 +157,7 @@ export function validateBroadcastDraftFields(fields: BroadcastDraftFields): {
     pickupInstructionsPrivate: fields.pickupInstructionsPrivate.trim() || null,
     ingredientNames: fields.ingredientNames,
     allergenCodes: fields.noMajorAllergens ? [] : allergenCodes,
+    dietaryCodes,
     noMajorAllergens: fields.noMajorAllergens,
     allergensDeclared,
     checklistAttested: fields.checklistAttested,
@@ -173,6 +182,7 @@ export async function getLatestDraft(kitchenId: string) {
 const broadcastDraftInclude = {
   photos: { orderBy: { sortOrder: "asc" as const } },
   allergens: true,
+  dietaryTags: true,
   checklistItems: { orderBy: { sortOrder: "asc" as const } },
   ingredients: { orderBy: { sortOrder: "asc" as const } },
   receipts: { orderBy: { createdAt: "desc" as const }, take: 1 },
@@ -190,6 +200,7 @@ export function toBroadcastDraftView(broadcast: {
   noMajorAllergens: boolean;
   photos: { id: string }[];
   allergens: { allergenCode: string }[];
+  dietaryTags: { dietaryCode: string }[];
   checklistItems: { attested: boolean }[];
   ingredients: { name: string }[];
   receipts: {
@@ -213,6 +224,7 @@ export function toBroadcastDraftView(broadcast: {
     allergensDeclared: broadcast.allergensDeclared,
     noMajorAllergens: broadcast.noMajorAllergens,
     allergenCodes: broadcast.allergens.map((allergen) => allergen.allergenCode),
+    dietaryCodes: broadcast.dietaryTags.map((tag) => tag.dietaryCode),
     ingredientNames: broadcast.ingredients.map((ingredient) => ingredient.name),
     checklistAttested: CHECKLIST_LABELS.map(
       (_, index) => broadcast.checklistItems[index]?.attested ?? false,
@@ -288,6 +300,18 @@ export async function saveBroadcastDraftForKitchen(input: {
       data: validated.allergenCodes.map((allergenCode) => ({
         broadcastId: broadcast.id,
         allergenCode,
+      })),
+    });
+  }
+
+  await prisma.broadcastDietaryTag.deleteMany({
+    where: { broadcastId: broadcast.id },
+  });
+  if (validated.dietaryCodes.length > 0) {
+    await prisma.broadcastDietaryTag.createMany({
+      data: validated.dietaryCodes.map((dietaryCode) => ({
+        broadcastId: broadcast.id,
+        dietaryCode,
       })),
     });
   }

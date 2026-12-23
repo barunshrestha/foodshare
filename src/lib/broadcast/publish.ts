@@ -20,6 +20,7 @@ import type { OwnedBroadcastView } from "./types";
 const ownedBroadcastInclude = {
   photos: { orderBy: { sortOrder: "asc" as const } },
   allergens: true,
+  dietaryTags: true,
   checklistItems: { orderBy: { sortOrder: "asc" as const } },
   ingredients: { orderBy: { sortOrder: "asc" as const } },
   receipts: { orderBy: { createdAt: "desc" as const }, take: 1 },
