@@ -1,13 +1,82 @@
-// Local SQLite stores Auth.js users, sessions, and magic-link tokens.
-// Postgres can replace this later without changing the sign-in flow.
+// Postgres + PostGIS store Auth.js identity and the paid cook-to-order domain.
+// Exact coordinates stay private. Public pages use neighborhood text.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum InspectionStatus {
+  unknown
+  not_required
+}
+
+enum MealPeriod {
+  breakfast
+  lunch
+  dinner
+  late_night
+}
+
+enum BroadcastStatus {
+  draft
+  published
+  closed
+  hidden
+  expired
+}
+
+enum ReceiptEntryMethod {
+  upload
+  manual
+}
+
+enum PortionHoldStatus {
+  checkout_hold
+  paid
+  released
+  failed
+}
+
+enum FulfillmentMethod {
+  pickup
+  delivery
+}
+
+enum PaymentProcessor {
+  doordash
+  stripe_fallback
+}
+
+enum PaymentStatus {
+  blocked
+  pending
+  recorded_paid
+  failed
+  refunded
+}
+
+enum OrderStatus {
+  draft
+  payment_pending
+  paid
+  failed
+  refunded
+}
+
+enum AmountOwedKind {
+  food_price
+  kitchen_fee
+  tip
+}
+
+enum AmountOwedStatus {
+  owed
+  partner_confirmed
 }
 
 model User {
@@ -18,6 +87,9 @@ model User {
   image         String?
   accounts      Account[]
   sessions      Session[]
+  kitchen       Kitchen?
+  portionHolds  PortionHold[]
+  orders        Order[]
 }
 
 model Account {
@@ -52,4 +124,235 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+model Kitchen {
+  id                   String                       @id @default(cuid())
+  userId               String                       @unique
+  user                 User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brandName            String
+  brandSlug            String                       @unique
+  avatarStorageKey     String?
+  neighborhoodPublic   String?
+  legalName            String?
+  email                String?
+  phone                String?
+  streetLine1          String?
+  streetLine2          String?
+  city                 String?
+  state                String?
+  postalCode           String?
+  latitude             Decimal?                     @db.Decimal(9, 6)
+  longitude            Decimal?                     @db.Decimal(9, 6)
+  location             Unsupported("geography(Point, 4326)")?
+  inspectionStatus     InspectionStatus             @default(unknown)
+  createdAt            DateTime                     @default(now())
+  updatedAt            DateTime                     @updatedAt
+  licenseUploads       LicenseUpload[]
+  broadcasts           Broadcast[]
+  receipts             Receipt[]
+  amountsOwed          AmountOwed[]
+
+  @@map("kitchens")
+}
+
+model LicenseUpload {
+  id          String   @id @default(cuid())
+  kitchenId   String
+  kitchen     Kitchen  @relation(fields: [kitchenId], references: [id], onDelete: Cascade)
+  storageKey  String
+  fileName    String
+  contentType String
+  uploadedAt  DateTime @default(now())
+
+  @@index([kitchenId])
+  @@map("license_uploads")
+}
+
+model Broadcast {
+  id                           String                       @id @default(cuid())
+  kitchenId                    String
+  kitchen                      Kitchen                      @relation(fields: [kitchenId], references: [id], onDelete: Cascade)
+  title                        String
+  mealPeriod                   MealPeriod
+  priceCents                   Int
+  kitchenFeeCents              Int?
+  portionsMax                  Int
+  status                       BroadcastStatus              @default(draft)
+  windowStartsAt               DateTime?
+  windowEndsAt                 DateTime?
+  neighborhoodPublic           String?
+  pickupInstructionsPrivate    String?
+  allergensDeclared            Boolean                      @default(false)
+  noMajorAllergens             Boolean                      @default(false)
+  packagingChecklistComplete   Boolean                      @default(false)
+  latitude                     Decimal?                     @db.Decimal(9, 6)
+  longitude                    Decimal?                     @db.Decimal(9, 6)
+  location                     Unsupported("geography(Point, 4326)")?
+  publishedAt                  DateTime?
+  createdAt                    DateTime                     @default(now())
+  updatedAt                    DateTime                     @updatedAt
+  photos                       BroadcastPhoto[]
+  allergens                    BroadcastAllergen[]
+  checklistItems               BroadcastChecklistItem[]
+  ingredients                  Ingredient[]
+  receipts                     Receipt[]
+  portionHolds                 PortionHold[]
+  orders                       Order[]
+
+  @@index([kitchenId])
+  @@index([status])
+  @@map("broadcasts")
+}
+
+model BroadcastPhoto {
+  id          String    @id @default(cuid())
+  broadcastId String
+  broadcast   Broadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  storageKey  String
+  sortOrder   Int       @default(0)
+
+  @@index([broadcastId])
+  @@map("broadcast_photos")
+}
+
+model BroadcastAllergen {
+  id          String    @id @default(cuid())
+  broadcastId String
+  broadcast   Broadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  allergenCode String
+
+  @@unique([broadcastId, allergenCode])
+  @@map("broadcast_allergens")
+}
+
+model BroadcastChecklistItem {
+  id          String    @id @default(cuid())
+  broadcastId String
+  broadcast   Broadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  label       String
+  attested    Boolean   @default(false)
+  sortOrder   Int       @default(0)
+
+  @@index([broadcastId])
+  @@map("broadcast_checklist_items")
+}
+
+model Receipt {
+  id          String             @id @default(cuid())
+  kitchenId   String
+  kitchen     Kitchen            @relation(fields: [kitchenId], references: [id], onDelete: Cascade)
+  broadcastId String?
+  broadcast   Broadcast?         @relation(fields: [broadcastId], references: [id], onDelete: SetNull)
+  entryMethod ReceiptEntryMethod
+  storageKey  String?
+  ocrText     String?
+  storeName   String
+  purchasedOn DateTime           @db.Date
+  createdAt   DateTime           @default(now())
+  ingredients Ingredient[]
+
+  @@index([kitchenId])
+  @@index([broadcastId])
+  @@map("receipts")
+}
+
+model Ingredient {
+  id          String     @id @default(cuid())
+  broadcastId String
+  broadcast   Broadcast  @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  receiptId   String?
+  receipt     Receipt?   @relation(fields: [receiptId], references: [id], onDelete: SetNull)
+  name        String
+  sortOrder   Int        @default(0)
+  storeName   String?
+  purchasedOn DateTime?  @db.Date
+
+  @@index([broadcastId])
+  @@map("ingredients")
+}
+
+model PortionHold {
+  id            String            @id @default(cuid())
+  broadcastId   String
+  broadcast     Broadcast         @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  claimerUserId String
+  claimer       User              @relation(fields: [claimerUserId], references: [id], onDelete: Cascade)
+  portions      Int
+  status        PortionHoldStatus
+  expiresAt     DateTime?
+  order         Order?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([broadcastId, status])
+  @@index([claimerUserId])
+  @@map("portion_holds")
+}
+
+model Order {
+  id                      String            @id @default(cuid())
+  broadcastId             String
+  broadcast               Broadcast         @relation(fields: [broadcastId], references: [id], onDelete: Restrict)
+  claimerUserId           String
+  claimer                 User              @relation(fields: [claimerUserId], references: [id], onDelete: Restrict)
+  holdId                  String            @unique
+  hold                    PortionHold       @relation(fields: [holdId], references: [id], onDelete: Restrict)
+  portions                Int
+  fulfillment             FulfillmentMethod
+  fulfillmentStreetLine1  String?
+  fulfillmentStreetLine2  String?
+  fulfillmentCity         String?
+  fulfillmentState        String?
+  fulfillmentPostalCode   String?
+  allergenAcknowledgedAt  DateTime?
+  paymentProcessor        PaymentProcessor  @default(doordash)
+  stripeFallbackEnabled   Boolean           @default(false)
+  paymentStatus           PaymentStatus     @default(blocked)
+  status                  OrderStatus       @default(draft)
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+  checkoutSnapshot        CheckoutSnapshot?
+  amountsOwed             AmountOwed[]
+
+  @@index([broadcastId])
+  @@index([claimerUserId])
+  @@map("orders")
+}
+
+model CheckoutSnapshot {
+  id                 String   @id @default(cuid())
+  orderId            String   @unique
+  order              Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  foodSubtotalCents  Int
+  kitchenFeeCents    Int
+  deliveryCents      Int?
+  tipCents           Int
+  taxCents           Int
+  taxLocality        String
+  totalFeeCents      Int
+  totalCents         Int
+  currency           String   @default("USD")
+  createdAt          DateTime @default(now())
+
+  @@map("checkout_snapshots")
+}
+
+model AmountOwed {
+  id                String           @id @default(cuid())
+  orderId           String
+  order             Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kitchenId         String
+  kitchen           Kitchen          @relation(fields: [kitchenId], references: [id], onDelete: Restrict)
+  kind              AmountOwedKind
+  amountCents       Int
+  status            AmountOwedStatus @default(owed)
+  partnerReference  String?
+  confirmedAt       DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@unique([orderId, kind])
+  @@index([kitchenId, status])
+  @@map("amounts_owed")
 }

@@ -31,9 +31,20 @@ const PRIVATE_FIELD_NAMES = [
   "phone",
   "streetLine1",
   "streetLine2",
+  "postalCode",
   "kitchenAddress",
   "legalIdentity",
   "userId",
+  "latitude",
+  "longitude",
+  "location",
+  "licenseStorageKey",
+  "storageKey",
+  "ocrText",
+  "pickupInstructionsPrivate",
+  "fulfillmentStreetLine1",
+  "fulfillmentStreetLine2",
+  "fulfillmentPostalCode",
 ] as const;
 
 export function toPublicKitchenProfile(

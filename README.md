@@ -4,7 +4,7 @@ FoodShare is a Baltimore paid cook-to-order marketplace. A kitchen broadcasts a 
 
 Slogan: **Home made fresh food right out of the oven.**
 
-This repository now includes the Foundation scaffold: Next.js App Router, FoodShare design tokens, route shells, Auth.js magic-link sign-in, Baltimore address fields, and the public kitchen brand vs private legal identity split.
+This repository now includes the Foundation scaffold and the paid cook-to-order data model: Next.js App Router, FoodShare design tokens, route shells, Auth.js magic-link sign-in, Baltimore address fields, Postgres + PostGIS, and the public kitchen brand vs private legal identity split.
 
 ## Cursor skills
 
@@ -34,14 +34,23 @@ openssl rand -base64 32
 
 Set `AUTH_URL` to the origin printed by the dev server. Magic-link callbacks fail if this does not match, for example `http://localhost:3000` or another local port.
 
-Create the local SQLite database, then start the app:
+Start Postgres with PostGIS on host port 5433, apply migrations, then start the app:
 
 ```bash
-npx prisma db push
+docker compose up -d
+npx prisma migrate dev
 npm run dev
 ```
 
+Prisma CLI reads `DATABASE_URL` from the environment or a root `.env` file. Next.js reads `.env.local`. Keep the same Postgres URL in `.env.local`, and export it before Prisma commands if needed:
+
+```bash
+export DATABASE_URL="postgresql://foodshare:foodshare@localhost:5433/foodshare?schema=public"
+```
+
 The app can boot without a live email provider, but Sign in stays blocked until `AUTH_SECRET`, `DATABASE_URL`, and the SMTP fields are filled in `.env.local`. Do not put real secrets in `.env.example`. `AUTH_EMAIL_FROM` must be an address that SMTP account is allowed to send as. Gmail SMTP usually needs the full Gmail address as `EMAIL_SERVER_USER` and a Google App Password.
+
+Exact kitchen coordinates stay private. Public pages use neighborhood text.
 
 ```bash
 npm test
