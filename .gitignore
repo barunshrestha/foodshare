@@ -34,7 +34,7 @@ yarn-error.log*
 .env*
 !.env.example
 
-# local SQLite database for Auth.js magic-link tokens
+# leftover local SQLite files from the Auth.js spike
 *.db
 *.db-journal
 
