@@ -146,6 +146,8 @@ model Kitchen {
   longitude            Decimal?                     @db.Decimal(9, 6)
   location             Unsupported("geography(Point, 4326)")?
   inspectionStatus     InspectionStatus             @default(unknown)
+  ratingAvg            Decimal                      @default(0) @db.Decimal(3, 2)
+  ratingCount          Int                          @default(0)
   createdAt            DateTime                     @default(now())
   updatedAt            DateTime                     @updatedAt
   licenseUploads       LicenseUpload[]
@@ -194,6 +196,7 @@ model Broadcast {
   updatedAt                    DateTime                     @updatedAt
   photos                       BroadcastPhoto[]
   allergens                    BroadcastAllergen[]
+  dietaryTags                  BroadcastDietaryTag[]
   checklistItems               BroadcastChecklistItem[]
   ingredients                  Ingredient[]
   receipts                     Receipt[]
@@ -224,6 +227,16 @@ model BroadcastAllergen {
 
   @@unique([broadcastId, allergenCode])
   @@map("broadcast_allergens")
+}
+
+model BroadcastDietaryTag {
+  id           String    @id @default(cuid())
+  broadcastId  String
+  broadcast    Broadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  dietaryCode  String
+
+  @@unique([broadcastId, dietaryCode])
+  @@map("broadcast_dietary_tags")
 }
 
 model BroadcastChecklistItem {

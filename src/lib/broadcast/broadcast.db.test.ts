@@ -24,6 +24,7 @@ const completeFields = {
   pickupInstructionsPrivate: "Ring the side door",
   ingredientNames: ["Chicken thighs"],
   allergenCodes: [] as string[],
+  dietaryCodes: ["vegetarian"] as string[],
   noMajorAllergens: true,
   checklistAttested: CHECKLIST_LABELS.map(() => true),
   storeName: "Northeast Market",

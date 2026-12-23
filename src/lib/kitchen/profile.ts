@@ -1,5 +1,6 @@
 import { validateBaltimoreAddress } from "../baltimore-address";
 import { prisma } from "../db";
+import { decimalCoordinate, geocodeBaltimoreAddress } from "../geo/geocode";
 import {
   toPublicKitchen,
   type PrivateKitchenDomainRecord,
@@ -358,5 +359,34 @@ export async function saveKitchenProfileForUser(input: {
         include: privateKitchenInclude,
       });
 
+  if (validated.address) {
+    await saveKitchenCoordinates(kitchen.id, validated.address);
+  }
+
   return { ok: true, kitchen: toPrivateKitchenProfile(kitchen) };
+}
+
+export async function saveKitchenCoordinates(
+  kitchenId: string,
+  address: {
+    streetLine1: string;
+    city: string;
+    state: string;
+    postalCode: string;
+  },
+): Promise<{ lat: number; lng: number } | null> {
+  const point = await geocodeBaltimoreAddress(address);
+  if (!point) {
+    return null;
+  }
+
+  await prisma.kitchen.update({
+    where: { id: kitchenId },
+    data: {
+      latitude: decimalCoordinate(point.lat),
+      longitude: decimalCoordinate(point.lng),
+    },
+  });
+
+  return { lat: point.lat, lng: point.lng };
 }

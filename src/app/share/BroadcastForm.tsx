@@ -10,6 +10,7 @@ import {
 import {
   ALLERGEN_OPTIONS,
   CHECKLIST_LABELS,
+  DIETARY_OPTIONS,
   MEAL_PERIODS,
   NO_MAJOR_ALLERGENS_LABEL,
   centsToDollars,
@@ -72,6 +73,7 @@ export function BroadcastForm({
     draft?.noMajorAllergens ?? false,
   );
   const [allergenCodes, setAllergenCodes] = useState(draft?.allergenCodes ?? []);
+  const [dietaryCodes, setDietaryCodes] = useState(draft?.dietaryCodes ?? []);
   const [checklistAttested, setChecklistAttested] = useState(
     CHECKLIST_LABELS.map((_, index) => draft?.checklistAttested[index] ?? false),
   );
@@ -340,6 +342,28 @@ export function BroadcastForm({
             </p>
           ) : null}
         </section>
+
+        <fieldset className={styles.fieldset}>
+          <legend className={styles.label}>Dietary tags</legend>
+          {DIETARY_OPTIONS.map((option) => (
+            <label key={option.code} className={styles.check}>
+              <input
+                type="checkbox"
+                name="dietaryCode"
+                value={option.code}
+                checked={dietaryCodes.includes(option.code)}
+                onChange={(event) => {
+                  setDietaryCodes((current) =>
+                    event.target.checked
+                      ? [...current, option.code]
+                      : current.filter((code) => code !== option.code),
+                  );
+                }}
+              />
+              {option.label}
+            </label>
+          ))}
+        </fieldset>
 
         <fieldset className={styles.fieldset}>
           <legend className={styles.label}>Allergens</legend>
