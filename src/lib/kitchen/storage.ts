@@ -3,6 +3,8 @@ import path from "node:path";
 
 export const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
 export const LICENSE_MAX_BYTES = 10 * 1024 * 1024;
+export const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+export const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
 
 const AVATAR_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -16,7 +18,10 @@ const LICENSE_TYPES: Record<string, string> = {
   "image/png": "png",
 };
 
-export type UploadKind = "avatar" | "license";
+const PHOTO_TYPES = AVATAR_TYPES;
+const RECEIPT_TYPES = LICENSE_TYPES;
+
+export type UploadKind = "avatar" | "license" | "photo" | "receipt";
 
 export type UploadFileInput = {
   name: string;
@@ -87,30 +92,59 @@ export function validateUploadFile(
   if (!file || file.size <= 0 || file.bytes.length === 0) {
     return {
       ok: false,
-      error: kind === "avatar" ? "Choose an avatar image." : "Choose a license file.",
+      error:
+        kind === "avatar"
+          ? "Choose an avatar image."
+          : kind === "photo"
+            ? "Add a photo."
+            : kind === "receipt"
+              ? "Choose a receipt file."
+              : "Choose a license file.",
     };
   }
 
-  const maxBytes = kind === "avatar" ? AVATAR_MAX_BYTES : LICENSE_MAX_BYTES;
+  const maxBytes =
+    kind === "avatar" || kind === "photo"
+      ? kind === "photo"
+        ? PHOTO_MAX_BYTES
+        : AVATAR_MAX_BYTES
+      : kind === "receipt"
+        ? RECEIPT_MAX_BYTES
+        : LICENSE_MAX_BYTES;
   if (file.size > maxBytes || file.bytes.length > maxBytes) {
     return {
       ok: false,
       error:
         kind === "avatar"
           ? "Avatar must be 5 MB or smaller."
-          : "License file must be 10 MB or smaller.",
+          : kind === "photo"
+            ? "Photo must be 5 MB or smaller."
+            : kind === "receipt"
+              ? "Receipt must be 10 MB or smaller."
+              : "License file must be 10 MB or smaller.",
     };
   }
 
-  const allowed = kind === "avatar" ? AVATAR_TYPES : LICENSE_TYPES;
+  const allowed =
+    kind === "avatar"
+      ? AVATAR_TYPES
+      : kind === "photo"
+        ? PHOTO_TYPES
+        : kind === "receipt"
+          ? RECEIPT_TYPES
+          : LICENSE_TYPES;
   const extension = allowed[file.type];
   if (!extension || !matchesMagicBytes(file.type, file.bytes)) {
     return {
       ok: false,
       error:
-        kind === "avatar"
-          ? "Avatar must be a JPEG, PNG, or WebP image."
-          : "License must be a PDF, JPEG, or PNG file.",
+        kind === "avatar" || kind === "photo"
+          ? kind === "photo"
+            ? "Photo must be a JPEG, PNG, or WebP image."
+            : "Avatar must be a JPEG, PNG, or WebP image."
+          : kind === "receipt"
+            ? "Receipt must be a PDF, JPEG, or PNG file."
+            : "License must be a PDF, JPEG, or PNG file.",
     };
   }
 
@@ -142,6 +176,51 @@ export async function fileFromFormData(
 
 export function buildAvatarStorageKey(kitchenId: string, extension: string): string {
   return path.posix.join("kitchens", kitchenId, `avatar.${extension}`);
+}
+
+export function buildBroadcastPhotoStorageKey(
+  kitchenId: string,
+  broadcastId: string,
+  photoId: string,
+  extension: string,
+): string {
+  return path.posix.join(
+    "kitchens",
+    kitchenId,
+    "broadcasts",
+    broadcastId,
+    "photos",
+    `${photoId}.${extension}`,
+  );
+}
+
+export function buildBroadcastReceiptStorageKey(
+  kitchenId: string,
+  broadcastId: string,
+  receiptId: string,
+  extension: string,
+): string {
+  return path.posix.join(
+    "kitchens",
+    kitchenId,
+    "broadcasts",
+    broadcastId,
+    "receipts",
+    `${receiptId}.${extension}`,
+  );
+}
+
+export function contentTypeForStorageKey(storageKey: string): string {
+  if (storageKey.endsWith(".png")) {
+    return "image/png";
+  }
+  if (storageKey.endsWith(".webp")) {
+    return "image/webp";
+  }
+  if (storageKey.endsWith(".pdf")) {
+    return "application/pdf";
+  }
+  return "image/jpeg";
 }
 
 export function buildLicenseStorageKey(

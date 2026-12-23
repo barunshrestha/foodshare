@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/db";
+import { prisma } from "../db";
 
 /**
  * Reads the Postgres invariant used by later checkout transactions.
