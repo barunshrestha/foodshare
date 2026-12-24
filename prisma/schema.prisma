@@ -79,6 +79,27 @@ enum AmountOwedStatus {
   partner_confirmed
 }
 
+enum DeliveryProvider {
+  doordash
+  uber_eats
+}
+
+enum DeliveryStatus {
+  quoted
+  requested
+  ready_for_pickup
+  picked_up
+  delivered
+  cancelled
+  unavailable
+  ready_overdue
+}
+
+enum QuoteSource {
+  stub
+  live
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -183,6 +204,7 @@ model Broadcast {
   status                       BroadcastStatus              @default(draft)
   windowStartsAt               DateTime?
   windowEndsAt                 DateTime?
+  windowDurationMinutes        Int?
   neighborhoodPublic           String?
   pickupInstructionsPrivate    String?
   allergensDeclared            Boolean                      @default(false)
@@ -323,6 +345,19 @@ model Order {
   stripeFallbackEnabled   Boolean           @default(false)
   paymentStatus           PaymentStatus     @default(blocked)
   status                  OrderStatus       @default(draft)
+  deliveryProvider        DeliveryProvider?
+  deliveryQuoteId         String?
+  deliveryExternalId      String?
+  deliveryStatus          DeliveryStatus?
+  quoteSource             QuoteSource?
+  readyForPickupAt        DateTime?
+  readyPromptedAt         DateTime?
+  scheduledPickupAt       DateTime?
+  kitchenHandoffStreetLine1 String?
+  kitchenHandoffStreetLine2 String?
+  kitchenHandoffCity      String?
+  kitchenHandoffState     String?
+  kitchenHandoffPostalCode String?
   createdAt               DateTime          @default(now())
   updatedAt               DateTime          @updatedAt
   checkoutSnapshot        CheckoutSnapshot?
@@ -346,6 +381,11 @@ model CheckoutSnapshot {
   totalFeeCents      Int
   totalCents         Int
   currency           String   @default("USD")
+  deliveryProvider   DeliveryProvider?
+  deliveryQuoteId    String?
+  doordashQuoteCents Int?
+  uberQuoteCents     Int?
+  quoteSource        QuoteSource?
   createdAt          DateTime @default(now())
 
   @@map("checkout_snapshots")

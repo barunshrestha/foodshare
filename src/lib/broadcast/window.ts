@@ -1,12 +1,15 @@
-import { BROADCAST_WINDOW_MS } from "../domain/money";
+import { BROADCAST_WINDOW_MINUTES } from "../config/broadcast";
 
-export function publishedWindowFrom(now: Date): {
+export function publishedWindowFrom(
+  now: Date,
+  durationMinutes: number = BROADCAST_WINDOW_MINUTES,
+): {
   windowStartsAt: Date;
   windowEndsAt: Date;
 } {
   return {
     windowStartsAt: now,
-    windowEndsAt: new Date(now.getTime() + BROADCAST_WINDOW_MS),
+    windowEndsAt: new Date(now.getTime() + durationMinutes * 60 * 1000),
   };
 }
 

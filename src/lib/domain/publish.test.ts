@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { BROADCAST_WINDOW_MS } from "../config/broadcast.ts";
 import { DomainRuleError } from "./errors.ts";
 import { assertPublishReady, type PublishReadyInput } from "./publish.ts";
 import { assertPublishedWindow } from "./windows.ts";
+
+const windowStartsAt = new Date("2026-12-22T18:00:00.000Z");
+const windowEndsAt = new Date(windowStartsAt.getTime() + BROADCAST_WINDOW_MS);
 
 const readyInput: PublishReadyInput = {
   licenseUploadCount: 1,
@@ -27,23 +31,39 @@ const readyInput: PublishReadyInput = {
     state: "MD",
     postalCode: "21202",
   },
-  windowStartsAt: new Date("2026-12-22T18:00:00.000Z"),
-  windowEndsAt: new Date("2026-12-22T19:00:00.000Z"),
+  windowStartsAt,
+  windowEndsAt,
 };
 
 describe("assertPublishedWindow", () => {
-  it("requires a published window of exactly 60 minutes", () => {
+  it("requires a published window that matches the configured duration", () => {
+    assert.doesNotThrow(() =>
+      assertPublishedWindow(windowStartsAt, windowEndsAt),
+    );
+    assert.throws(
+      () =>
+        assertPublishedWindow(
+          windowStartsAt,
+          new Date(windowStartsAt.getTime() + BROADCAST_WINDOW_MS + 15 * 60 * 1000),
+        ),
+      DomainRuleError,
+    );
+  });
+
+  it("accepts a custom duration passed from the form", () => {
     assert.doesNotThrow(() =>
       assertPublishedWindow(
-        new Date("2026-12-22T18:00:00.000Z"),
-        new Date("2026-12-22T19:00:00.000Z"),
+        windowStartsAt,
+        new Date(windowStartsAt.getTime() + 90 * 60 * 1000),
+        90,
       ),
     );
     assert.throws(
       () =>
         assertPublishedWindow(
-          new Date("2026-12-22T18:00:00.000Z"),
-          new Date("2026-12-22T18:45:00.000Z"),
+          windowStartsAt,
+          new Date(windowStartsAt.getTime() + 60 * 60 * 1000),
+          90,
         ),
       DomainRuleError,
     );

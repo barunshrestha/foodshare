@@ -1,4 +1,5 @@
 import { prisma } from "../db";
+import { parseBroadcastWindowMinutes } from "../config/broadcast";
 import { assertKitchenFee, assertPaidPrice } from "../domain/money";
 import { DomainRuleError } from "../domain/errors";
 import {
@@ -18,6 +19,7 @@ export type BroadcastDraftFields = {
   foodPrice: string;
   kitchenFee: string;
   portionsMax: string;
+  windowDurationMinutes?: string;
   pickupInstructionsPrivate: string;
   ingredientNames: string[];
   allergenCodes: string[];
@@ -38,6 +40,7 @@ export function readBroadcastDraftFields(
     foodPrice: String(formData.get("foodPrice") ?? ""),
     kitchenFee: String(formData.get("kitchenFee") ?? ""),
     portionsMax: String(formData.get("portionsMax") ?? ""),
+    windowDurationMinutes: String(formData.get("windowDurationMinutes") ?? ""),
     pickupInstructionsPrivate: String(
       formData.get("pickupInstructionsPrivate") ?? "",
     ),
@@ -63,6 +66,7 @@ export function validateBroadcastDraftFields(fields: BroadcastDraftFields): {
   priceCents: number;
   kitchenFeeCents: number | null;
   portionsMax: number;
+  windowDurationMinutes: number;
   pickupInstructionsPrivate: string | null;
   ingredientNames: string[];
   allergenCodes: string[];
@@ -84,6 +88,7 @@ export function validateBroadcastDraftFields(fields: BroadcastDraftFields): {
   const kitchenFeeCents =
     fields.kitchenFee.trim() === "" ? null : dollarsToCents(fields.kitchenFee);
   const portionsMax = Number(fields.portionsMax);
+  const parsedDuration = parseBroadcastWindowMinutes(fields.windowDurationMinutes);
 
   if (title.length < 3 || title.length > 60) {
     fieldErrors.title = "Enter a dish name between 3 and 60 characters.";
@@ -115,6 +120,10 @@ export function validateBroadcastDraftFields(fields: BroadcastDraftFields): {
 
   if (!Number.isInteger(portionsMax) || portionsMax < 1) {
     fieldErrors.portionsMax = "Max portions must be at least 1.";
+  }
+
+  if (!parsedDuration.ok) {
+    fieldErrors.windowDurationMinutes = parsedDuration.message;
   }
 
   const allowedAllergens = new Set(ALLERGEN_OPTIONS.map((option) => option.code));
@@ -154,6 +163,7 @@ export function validateBroadcastDraftFields(fields: BroadcastDraftFields): {
     priceCents: priceCents as number,
     kitchenFeeCents,
     portionsMax,
+    windowDurationMinutes: parsedDuration.ok ? parsedDuration.minutes : 0,
     pickupInstructionsPrivate: fields.pickupInstructionsPrivate.trim() || null,
     ingredientNames: fields.ingredientNames,
     allergenCodes: fields.noMajorAllergens ? [] : allergenCodes,
@@ -195,6 +205,7 @@ export function toBroadcastDraftView(broadcast: {
   priceCents: number;
   kitchenFeeCents: number | null;
   portionsMax: number;
+  windowDurationMinutes: number | null;
   pickupInstructionsPrivate: string | null;
   allergensDeclared: boolean;
   noMajorAllergens: boolean;
@@ -220,6 +231,7 @@ export function toBroadcastDraftView(broadcast: {
     priceCents: broadcast.priceCents,
     kitchenFeeCents: broadcast.kitchenFeeCents,
     portionsMax: broadcast.portionsMax,
+    windowDurationMinutes: broadcast.windowDurationMinutes,
     pickupInstructionsPrivate: broadcast.pickupInstructionsPrivate,
     allergensDeclared: broadcast.allergensDeclared,
     noMajorAllergens: broadcast.noMajorAllergens,
@@ -273,6 +285,7 @@ export async function saveBroadcastDraftForKitchen(input: {
           priceCents: validated.priceCents,
           kitchenFeeCents: validated.kitchenFeeCents,
           portionsMax: validated.portionsMax,
+          windowDurationMinutes: validated.windowDurationMinutes,
           pickupInstructionsPrivate: validated.pickupInstructionsPrivate,
           allergensDeclared: validated.allergensDeclared,
           noMajorAllergens: validated.noMajorAllergens,
@@ -287,6 +300,7 @@ export async function saveBroadcastDraftForKitchen(input: {
           priceCents: validated.priceCents,
           kitchenFeeCents: validated.kitchenFeeCents,
           portionsMax: validated.portionsMax,
+          windowDurationMinutes: validated.windowDurationMinutes,
           pickupInstructionsPrivate: validated.pickupInstructionsPrivate,
           allergensDeclared: validated.allergensDeclared,
           noMajorAllergens: validated.noMajorAllergens,

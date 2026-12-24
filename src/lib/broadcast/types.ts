@@ -54,6 +54,7 @@ export type BroadcastDraftView = {
   priceCents: number;
   kitchenFeeCents: number | null;
   portionsMax: number;
+  windowDurationMinutes: number | null;
   pickupInstructionsPrivate: string | null;
   allergensDeclared: boolean;
   noMajorAllergens: boolean;

@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { BROADCAST_WINDOW_MS } from "../domain/money.ts";
+import {
+  BROADCAST_WINDOW_MINUTES,
+  BROADCAST_WINDOW_MS,
+  formatBroadcastWindowDuration,
+} from "../config/broadcast.ts";
 import {
   formatTimeRemaining,
   publishedWindowFrom,
@@ -10,7 +14,7 @@ import {
 } from "./window.ts";
 
 describe("broadcast window", () => {
-  it("sets a published window of exactly 60 minutes", () => {
+  it("sets a published window from the configured duration", () => {
     const now = new Date("2026-12-22T18:00:00.000Z");
     const window = publishedWindowFrom(now);
 
@@ -19,7 +23,21 @@ describe("broadcast window", () => {
       window.windowEndsAt.getTime() - window.windowStartsAt.getTime(),
       BROADCAST_WINDOW_MS,
     );
-    assert.equal(BROADCAST_WINDOW_MS, 60 * 60 * 1000);
+    assert.equal(BROADCAST_WINDOW_MS, BROADCAST_WINDOW_MINUTES * 60 * 1000);
+    assert.equal(formatBroadcastWindowDuration(60), "1 hour");
+    assert.equal(formatBroadcastWindowDuration(90), "1 hour 30 minutes");
+    assert.equal(formatBroadcastWindowDuration(120), "2 hours");
+  });
+
+  it("sets a published window from a custom duration chosen on the form", () => {
+    const now = new Date("2026-12-22T18:00:00.000Z");
+    const window = publishedWindowFrom(now, 90);
+
+    assert.equal(window.windowStartsAt.toISOString(), now.toISOString());
+    assert.equal(
+      window.windowEndsAt.getTime() - window.windowStartsAt.getTime(),
+      90 * 60 * 1000,
+    );
   });
 
   it("computes remaining portions and time remaining", () => {

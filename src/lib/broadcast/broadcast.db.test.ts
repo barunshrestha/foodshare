@@ -106,7 +106,7 @@ describe("broadcast persistence", () => {
     }
   });
 
-  it("publishes a complete licensed broadcast with a one-hour window", async () => {
+  it("publishes a complete licensed broadcast with the configured window", async () => {
     await prisma.licenseUpload.create({
       data: {
         kitchenId,
@@ -152,6 +152,56 @@ describe("broadcast persistence", () => {
       BROADCAST_WINDOW_MS,
     );
     assert.equal(row?.neighborhoodPublic, "Mount Vernon");
+  });
+
+  it("publishes with a custom duration passed from the form", async () => {
+    const saved = await saveBroadcastDraftForKitchen({
+      kitchenId,
+      fields: {
+        ...completeFields,
+        broadcastId: "",
+        title: "Custom window stew",
+        windowDurationMinutes: "90",
+      },
+    });
+    assert.equal(saved.ok, true);
+    if (!saved.ok) {
+      return;
+    }
+
+    await prisma.broadcastPhoto.create({
+      data: {
+        broadcastId: saved.broadcastId,
+        storageKey: "kitchens/test/photos/custom-meal.jpg",
+        sortOrder: 0,
+      },
+    });
+
+    const now = new Date();
+    const published = await publishBroadcastForKitchen({
+      kitchenId,
+      fields: {
+        ...completeFields,
+        broadcastId: saved.broadcastId,
+        title: "Custom window stew",
+        windowDurationMinutes: "90",
+      },
+      now,
+    });
+    assert.equal(published.ok, true);
+    if (!published.ok) {
+      return;
+    }
+
+    const row = await prisma.broadcast.findUnique({
+      where: { id: published.broadcastId },
+    });
+    assert.equal(row?.status, "published");
+    assert.equal(row?.windowDurationMinutes, 90);
+    assert.equal(
+      (row?.windowEndsAt?.getTime() ?? 0) - (row?.windowStartsAt?.getTime() ?? 0),
+      90 * 60 * 1000,
+    );
   });
 
   it("hides another kitchen's broadcast and expires a closed window", async () => {

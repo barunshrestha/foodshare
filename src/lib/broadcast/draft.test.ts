@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { BROADCAST_WINDOW_MINUTES } from "../config/broadcast.ts";
 import { validateBroadcastDraftFields } from "./draft.ts";
 import {
   CHECKLIST_LABELS,
@@ -90,6 +91,23 @@ describe("broadcast draft validation", () => {
     assert.equal(result.ok, false);
     if (!result.ok) {
       assert.match(result.fieldErrors.allergens ?? "", /not both/);
+    }
+  });
+
+  it("defaults a missing duration to the configured window and accepts a custom duration", () => {
+    const fallback = validateBroadcastDraftFields(validFields);
+    assert.equal(fallback.ok, true);
+    if (fallback.ok) {
+      assert.equal(fallback.windowDurationMinutes, BROADCAST_WINDOW_MINUTES);
+    }
+
+    const custom = validateBroadcastDraftFields({
+      ...validFields,
+      windowDurationMinutes: "90",
+    });
+    assert.equal(custom.ok, true);
+    if (custom.ok) {
+      assert.equal(custom.windowDurationMinutes, 90);
     }
   });
 

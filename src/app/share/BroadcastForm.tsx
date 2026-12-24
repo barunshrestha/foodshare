@@ -8,6 +8,11 @@ import {
   uploadBroadcastReceipt,
 } from "@/app/share/actions";
 import {
+  BROADCAST_WINDOW_MINUTES,
+  BROADCAST_WINDOW_PRESETS,
+  formatBroadcastWindowDuration,
+} from "@/lib/config/broadcast";
+import {
   ALLERGEN_OPTIONS,
   CHECKLIST_LABELS,
   DIETARY_OPTIONS,
@@ -64,6 +69,9 @@ export function BroadcastForm({
     centsToDollars(draft?.kitchenFeeCents ?? null),
   );
   const [portionsMax, setPortionsMax] = useState(String(draft?.portionsMax ?? 1));
+  const [windowDurationMinutes, setWindowDurationMinutes] = useState(
+    String(draft?.windowDurationMinutes ?? BROADCAST_WINDOW_MINUTES),
+  );
   const [ingredientNames, setIngredientNames] = useState(
     draft?.ingredientNames.length ? draft.ingredientNames : [""],
   );
@@ -94,7 +102,8 @@ export function BroadcastForm({
     <div className={styles.stack}>
       {!draft && !broadcastId ? (
         <p className={styles.helper}>
-          No draft yet. Add a paid meal, then publish it for one hour.
+          No draft yet. Add a paid meal, then choose how long it stays
+          available. The default is {formatBroadcastWindowDuration()}.
         </p>
       ) : null}
 
@@ -249,6 +258,47 @@ export function BroadcastForm({
               <p className={styles.error}>{fieldErrors.portionsMax}</p>
             ) : null}
           </div>
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="windowDurationMinutes">
+            How long this meal stays available
+          </label>
+          <p className={styles.helper}>
+            Choose a preset or type a duration in minutes. The default is{" "}
+            {formatBroadcastWindowDuration()}.
+          </p>
+          <div className={styles.presets}>
+            {BROADCAST_WINDOW_PRESETS.map((minutes) => (
+              <button
+                key={minutes}
+                className={
+                  windowDurationMinutes === String(minutes)
+                    ? `${styles.preset} ${styles.presetSelected}`
+                    : styles.preset
+                }
+                type="button"
+                onClick={() => setWindowDurationMinutes(String(minutes))}
+              >
+                {minutes} min
+              </button>
+            ))}
+          </div>
+          <input
+            id="windowDurationMinutes"
+            className={`${styles.input} fs-numeric`}
+            name="windowDurationMinutes"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            step={1}
+            value={windowDurationMinutes}
+            onChange={(event) => setWindowDurationMinutes(event.target.value)}
+            aria-invalid={Boolean(fieldErrors.windowDurationMinutes)}
+          />
+          {fieldErrors.windowDurationMinutes ? (
+            <p className={styles.error}>{fieldErrors.windowDurationMinutes}</p>
+          ) : null}
         </div>
 
         <div className={styles.field}>
