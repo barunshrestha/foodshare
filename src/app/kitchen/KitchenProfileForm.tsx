@@ -6,6 +6,7 @@ import {
   uploadKitchenAvatar,
   uploadKitchenLicense,
 } from "@/app/kitchen/actions";
+import { Button } from "@/components/ui/Button";
 import {
   BALTIMORE_CITY,
   BALTIMORE_STATE,
@@ -17,7 +18,23 @@ import {
   type KitchenActionState,
   type PrivateKitchenProfile,
 } from "@/lib/kitchen/types";
-import styles from "./page.module.css";
+import {
+  addressRowClass,
+  blockedClass,
+  cardTitleClass,
+  errorClass,
+  fieldClass,
+  fileClass,
+  formClass,
+  helperClass,
+  inputClass,
+  labelClass,
+  licenseBadgeClass,
+  sectionClass,
+  sectionTitleClass,
+  stackClass,
+  successClass,
+} from "@/lib/ui/classes";
 
 const IDLE_STATE: KitchenActionState = {
   status: "idle",
@@ -36,7 +53,7 @@ function FieldError({
   }
 
   return (
-    <p id={id} className={styles.error}>
+    <p id={id} className={errorClass}>
       {message}
     </p>
   );
@@ -69,19 +86,19 @@ export function KitchenProfileForm({
   );
 
   return (
-    <div className={styles.stack}>
+    <div className={stackClass}>
       {!kitchen ? (
-        <p className={styles.helper}>
+        <p className={helperClass}>
           No kitchen profile yet. Add a brand name and Baltimore neighborhood to
           get started.
         </p>
       ) : null}
 
-      <section className={styles.section} aria-labelledby="public-profile-heading">
-        <h2 id="public-profile-heading" className={styles.sectionTitle}>
+      <section className={sectionClass} aria-labelledby="public-profile-heading">
+        <h2 id="public-profile-heading" className={sectionTitleClass}>
           Public kitchen profile
         </h2>
-        <p className={styles.helper}>
+        <p className={helperClass}>
           Neighbors see the brand, avatar, neighborhood, and license badge.
           Legal identity stays private.
         </p>
@@ -89,28 +106,28 @@ export function KitchenProfileForm({
         {kitchen?.avatarStorageKey ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            className={styles.avatar}
+            className="size-[72px] rounded-pill bg-surface-strong object-cover"
             src={`/api/kitchen/avatar/${kitchen.brandSlug}`}
             alt=""
           />
         ) : null}
 
         {hasLicense ? (
-          <p className={styles.badge}>{LICENSE_UPLOADED_BADGE}</p>
+          <p className={licenseBadgeClass}>{LICENSE_UPLOADED_BADGE}</p>
         ) : (
-          <p className={styles.blocked} role="status">
+          <p className={blockedClass} role="status">
             {PUBLISH_BLOCKED_WITHOUT_LICENSE}
           </p>
         )}
 
-        <form className={styles.form} action={saveProfile}>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="brandName">
+        <form className={formClass} action={saveProfile}>
+          <div className={fieldClass}>
+            <label className={labelClass} htmlFor="brandName">
               Brand name
             </label>
             <input
               id="brandName"
-              className={styles.input}
+              className={inputClass}
               name="brandName"
               defaultValue={kitchen?.brandName ?? ""}
               required
@@ -122,13 +139,13 @@ export function KitchenProfileForm({
             <FieldError id="brandName-error" message={fieldErrors.brandName} />
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="neighborhoodPublic">
+          <div className={fieldClass}>
+            <label className={labelClass} htmlFor="neighborhoodPublic">
               Baltimore neighborhood
             </label>
             <input
               id="neighborhoodPublic"
-              className={styles.input}
+              className={inputClass}
               name="neighborhoodPublic"
               defaultValue={kitchen?.neighborhoodPublic ?? ""}
               required
@@ -139,7 +156,7 @@ export function KitchenProfileForm({
                   : "neighborhoodPublic-help"
               }
             />
-            <p id="neighborhoodPublic-help" className={styles.helper}>
+            <p id="neighborhoodPublic-help" className={helperClass}>
               Free text only. FoodShare does not use a neighborhood list.
             </p>
             <FieldError
@@ -148,31 +165,31 @@ export function KitchenProfileForm({
             />
           </div>
 
-          <h3 className={styles.subhead}>Private kitchen details</h3>
-          <p className={styles.helper}>
+          <h3 className={cardTitleClass}>Private kitchen details</h3>
+          <p className={helperClass}>
             These stay on this page. Public kitchen pages do not show them.
           </p>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="legalName">
+          <div className={fieldClass}>
+            <label className={labelClass} htmlFor="legalName">
               Legal name
             </label>
             <input
               id="legalName"
-              className={styles.input}
+              className={inputClass}
               name="legalName"
               defaultValue={kitchen?.legalName ?? ""}
               autoComplete="name"
             />
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="email">
+          <div className={fieldClass}>
+            <label className={labelClass} htmlFor="email">
               Email
             </label>
             <input
               id="email"
-              className={styles.input}
+              className={inputClass}
               name="email"
               type="email"
               defaultValue={kitchen?.email ?? sessionEmail}
@@ -180,13 +197,13 @@ export function KitchenProfileForm({
             />
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="phone">
+          <div className={fieldClass}>
+            <label className={labelClass} htmlFor="phone">
               Phone
             </label>
             <input
               id="phone"
-              className={styles.input}
+              className={inputClass}
               name="phone"
               type="tel"
               defaultValue={kitchen?.phone ?? ""}
@@ -194,17 +211,17 @@ export function KitchenProfileForm({
             />
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="streetLine1">
+          <div className={fieldClass}>
+            <label className={labelClass} htmlFor="streetLine1">
               Street address
             </label>
-            <p className={styles.helper}>
+            <p className={helperClass}>
               Saved once on this kitchen profile. Couriers use it as the pickup
               address for every listing.
             </p>
             <input
               id="streetLine1"
-              className={styles.input}
+              className={inputClass}
               name="streetLine1"
               defaultValue={kitchen?.streetLine1 ?? ""}
               autoComplete="address-line1"
@@ -216,27 +233,27 @@ export function KitchenProfileForm({
             />
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="streetLine2">
+          <div className={fieldClass}>
+            <label className={labelClass} htmlFor="streetLine2">
               Apartment, suite, or unit
             </label>
             <input
               id="streetLine2"
-              className={styles.input}
+              className={inputClass}
               name="streetLine2"
               defaultValue={kitchen?.streetLine2 ?? ""}
               autoComplete="address-line2"
             />
           </div>
 
-          <div className={styles.row}>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="city">
+          <div className={addressRowClass}>
+            <div className={fieldClass}>
+              <label className={labelClass} htmlFor="city">
                 City
               </label>
               <input
                 id="city"
-                className={styles.input}
+                className={inputClass}
                 name="city"
                 defaultValue={kitchen?.city ?? BALTIMORE_CITY}
                 autoComplete="address-level2"
@@ -244,13 +261,13 @@ export function KitchenProfileForm({
               />
               <FieldError id="city-error" message={fieldErrors.city} />
             </div>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="state">
+            <div className={fieldClass}>
+              <label className={labelClass} htmlFor="state">
                 State
               </label>
               <input
                 id="state"
-                className={styles.input}
+                className={inputClass}
                 name="state"
                 defaultValue={kitchen?.state ?? BALTIMORE_STATE}
                 autoComplete="address-level1"
@@ -258,13 +275,13 @@ export function KitchenProfileForm({
               />
               <FieldError id="state-error" message={fieldErrors.state} />
             </div>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="postalCode">
+            <div className={fieldClass}>
+              <label className={labelClass} htmlFor="postalCode">
                 ZIP
               </label>
               <input
                 id="postalCode"
-                className={`${styles.input} fs-numeric`}
+                className={`${inputClass} fs-numeric`}
                 name="postalCode"
                 defaultValue={kitchen?.postalCode ?? ""}
                 inputMode="numeric"
@@ -278,108 +295,109 @@ export function KitchenProfileForm({
             </div>
           </div>
 
-          <p className={styles.helper}>{inspectionLabel}</p>
+          <p className={helperClass}>{inspectionLabel}</p>
 
-          <button
-            className={styles.primary}
+          <Button
             type="submit"
+            loading={profilePending}
             disabled={profilePending}
           >
             {profilePending ? "Saving kitchen profile…" : "Save kitchen profile"}
-          </button>
+          </Button>
           {profileState.status === "error" ? (
-            <p className={styles.error} role="alert">
+            <p className={errorClass} role="alert">
               {profileState.message}
             </p>
           ) : null}
           {profileState.status === "success" ? (
-            <p className={styles.success} role="status">
+            <p className={successClass} role="status">
               {profileState.message}
             </p>
           ) : null}
         </form>
       </section>
 
-      <section className={styles.section} aria-labelledby="avatar-heading">
-        <h2 id="avatar-heading" className={styles.sectionTitle}>
+      <section className={sectionClass} aria-labelledby="avatar-heading">
+        <h2 id="avatar-heading" className={sectionTitleClass}>
           Avatar
         </h2>
-        <form className={styles.form} action={saveAvatar}>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="avatar">
+        <form className={formClass} action={saveAvatar}>
+          <div className={fieldClass}>
+            <label className={labelClass} htmlFor="avatar">
               Kitchen avatar
             </label>
             <input
               id="avatar"
-              className={styles.file}
+              className={fileClass}
               name="avatar"
               type="file"
               accept="image/jpeg,image/png,image/webp"
             />
-            <p className={styles.helper}>JPEG, PNG, or WebP. 5 MB maximum.</p>
+            <p className={helperClass}>JPEG, PNG, or WebP. 5 MB maximum.</p>
           </div>
-          <button
-            className={styles.secondary}
+          <Button
             type="submit"
+            variant="secondary"
+            loading={avatarPending}
             disabled={avatarPending}
           >
             {avatarPending ? "Uploading avatar…" : "Upload avatar"}
-          </button>
+          </Button>
           {avatarState.status === "error" ? (
-            <p className={styles.error} role="alert">
+            <p className={errorClass} role="alert">
               {avatarState.message}
             </p>
           ) : null}
           {avatarState.status === "success" ? (
-            <p className={styles.success} role="status">
+            <p className={successClass} role="status">
               {avatarState.message}
             </p>
           ) : null}
         </form>
       </section>
 
-      <section className={styles.section} aria-labelledby="license-heading">
-        <h2 id="license-heading" className={styles.sectionTitle}>
+      <section className={sectionClass} aria-labelledby="license-heading">
+        <h2 id="license-heading" className={sectionTitleClass}>
           License upload
         </h2>
-        <p className={styles.helper}>
+        <p className={helperClass}>
           Upload a license file. FoodShare stores the file privately and does
           not review it.
         </p>
         {kitchen?.latestLicenseFileName ? (
-          <p className={styles.helper}>
+          <p className={helperClass}>
             Latest file on this kitchen: {kitchen.latestLicenseFileName}.{" "}
             <a href="/api/kitchen/license">Open private license file</a>
           </p>
         ) : null}
-        <form className={styles.form} action={saveLicense}>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="license">
+        <form className={formClass} action={saveLicense}>
+          <div className={fieldClass}>
+            <label className={labelClass} htmlFor="license">
               License file
             </label>
             <input
               id="license"
-              className={styles.file}
+              className={fileClass}
               name="license"
               type="file"
               accept="application/pdf,image/jpeg,image/png"
             />
-            <p className={styles.helper}>PDF, JPEG, or PNG. 10 MB maximum.</p>
+            <p className={helperClass}>PDF, JPEG, or PNG. 10 MB maximum.</p>
           </div>
-          <button
-            className={styles.primary}
+          <Button
             type="submit"
+            loading={licensePending}
             disabled={licensePending}
           >
             {licensePending ? "Uploading license…" : "Upload license"}
-          </button>
+          </Button>
           {licenseState.status === "error" ? (
-            <p className={styles.error} role="alert">
+            <p className={errorClass} role="alert">
               {licenseState.message}
             </p>
           ) : null}
           {licenseState.status === "success" ? (
-            <p className={styles.success} role="status">
+            <p className={successClass} role="status">
               {licenseState.message}. Public badge: {LICENSE_UPLOADED_BADGE}
             </p>
           ) : null}

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/Button";
 import { formatUsd } from "@/lib/broadcast/types";
 import {
   DELIVERY_UNAVAILABLE_COPY,
@@ -10,7 +11,20 @@ import {
   TIP_REQUIRED_COPY,
 } from "@/lib/checkout/copy";
 import type { PublicListingDetail } from "@/lib/listing/types";
-import styles from "./checkout.module.css";
+import {
+  bodyClass,
+  checkClass,
+  errorClass,
+  fieldClass,
+  fieldsetClass,
+  formClass,
+  helperClass,
+  inputClass,
+  labelClass,
+  pageClass,
+  pageTitleClass,
+  sectionTitleClass,
+} from "@/lib/ui/classes";
 
 type QuoteCard = {
   provider: "doordash" | "uber_eats";
@@ -173,20 +187,20 @@ export function CheckoutForm({
 
   return (
     <form
-      className={`fs-page ${styles.page}`}
+      className={`${pageClass} ${formClass} pb-24`}
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
       }}
     >
-      <h1>Checkout</h1>
-      <p>
+      <h1 className={pageTitleClass}>Checkout</h1>
+      <p className={bodyClass}>
         {listing.title} · {quantity} · {listing.kitchen.brandName}
       </p>
 
-      <fieldset className={styles.block}>
-        <legend>Fulfillment</legend>
-        <label>
+      <fieldset className={fieldsetClass}>
+        <legend className={labelClass}>Fulfillment</legend>
+        <label className={checkClass}>
           <input
             type="radio"
             name="fulfillment"
@@ -198,7 +212,7 @@ export function CheckoutForm({
           />
           Pickup
         </label>
-        <label>
+        <label className={checkClass}>
           <input
             type="radio"
             name="fulfillment"
@@ -209,43 +223,68 @@ export function CheckoutForm({
         </label>
       </fieldset>
 
-      <div className={styles.block}>
-        <label>
-          Street address
+      <div className={`${fieldsetClass} gap-3`}>
+        <div className={fieldClass}>
+          <label className={labelClass} htmlFor="checkout-street">
+            Street address
+          </label>
           <input
+            id="checkout-street"
+            className={inputClass}
             value={streetLine1}
             onChange={(event) => setStreetLine1(event.target.value)}
             autoComplete="address-line1"
           />
-        </label>
-        <label>
-          Apartment, suite, or unit
+        </div>
+        <div className={fieldClass}>
+          <label className={labelClass} htmlFor="checkout-street2">
+            Apartment, suite, or unit
+          </label>
           <input
+            id="checkout-street2"
+            className={inputClass}
             value={streetLine2}
             onChange={(event) => setStreetLine2(event.target.value)}
             autoComplete="address-line2"
           />
-        </label>
-        <label>
-          City
-          <input value={city} onChange={(event) => setCity(event.target.value)} />
-        </label>
-        <label>
-          State
+        </div>
+        <div className={fieldClass}>
+          <label className={labelClass} htmlFor="checkout-city">
+            City
+          </label>
           <input
+            id="checkout-city"
+            className={inputClass}
+            value={city}
+            onChange={(event) => setCity(event.target.value)}
+          />
+        </div>
+        <div className={fieldClass}>
+          <label className={labelClass} htmlFor="checkout-state">
+            State
+          </label>
+          <input
+            id="checkout-state"
+            className={inputClass}
             value={state}
             onChange={(event) => setState(event.target.value)}
           />
-        </label>
-        <label>
-          ZIP
+        </div>
+        <div className={fieldClass}>
+          <label className={labelClass} htmlFor="checkout-zip">
+            ZIP
+          </label>
           <input
+            id="checkout-zip"
+            className={`${inputClass} fs-numeric`}
             value={postalCode}
             onChange={(event) => setPostalCode(event.target.value)}
           />
-        </label>
-        <button
+        </div>
+        <Button
           type="button"
+          variant="secondary"
+          loading={busy && fulfillment === "delivery"}
           onClick={() => {
             void lookupTax();
             if (fulfillment === "delivery") {
@@ -254,14 +293,14 @@ export function CheckoutForm({
           }}
         >
           {fulfillment === "delivery" ? "Get delivery quotes" : "Look up tax"}
-        </button>
+        </Button>
       </div>
 
       {fulfillment === "delivery" ? (
-        <div className={styles.block}>
-          <h2>Delivery provider</h2>
+        <div className={`${fieldsetClass} gap-3`}>
+          <h2 className={sectionTitleClass}>Delivery provider</h2>
           {quotes.map((quote) => (
-            <label key={quote.provider} className={styles.quote}>
+            <label key={quote.provider} className={checkClass}>
               <input
                 type="radio"
                 name="provider"
@@ -273,24 +312,35 @@ export function CheckoutForm({
               {quote.source === "stub" ? " · estimate" : ""}
             </label>
           ))}
-          {deliveryBlocked ? <p>{DELIVERY_UNAVAILABLE_COPY}</p> : null}
+          {deliveryBlocked ? (
+            <p className={helperClass}>{DELIVERY_UNAVAILABLE_COPY}</p>
+          ) : null}
         </div>
       ) : null}
 
-      <label className={styles.block}>
-        Tip
+      <div className={fieldClass}>
+        <label className={labelClass} htmlFor="checkout-tip">
+          Tip
+        </label>
         <input
+          id="checkout-tip"
+          className={`${inputClass} fs-numeric`}
           value={tipDollars}
           onChange={(event) => setTipDollars(event.target.value)}
         />
-      </label>
-      {tipCents <= 0 ? <p>{TIP_REQUIRED_COPY}</p> : null}
+      </div>
+      {tipCents <= 0 ? <p className={errorClass}>{TIP_REQUIRED_COPY}</p> : null}
 
-      <section className={styles.allergens}>
-        <h2>Allergens</h2>
-        <p>{allergenText}</p>
+      <section
+        className="flex flex-col gap-2 rounded-card bg-ink p-4 text-ink-inverse"
+        aria-labelledby="checkout-allergens"
+      >
+        <h2 id="checkout-allergens" className="m-0 text-section">
+          Allergens
+        </h2>
+        <p className="m-0">{allergenText}</p>
         {listing.allergenCodes.length > 0 ? (
-          <label>
+          <label className="flex items-start gap-2">
             <input
               type="checkbox"
               checked={acknowledged}
@@ -301,31 +351,42 @@ export function CheckoutForm({
         ) : null}
       </section>
 
-      <section className={styles.lines}>
-        <p className="fs-numeric">Food {formatUsd(foodSubtotalCents)}</p>
-        <p className="fs-numeric">
+      <section className="flex flex-col gap-2">
+        <p className="m-0 fs-numeric">Food {formatUsd(foodSubtotalCents)}</p>
+        <p className="m-0 fs-numeric">
           Kitchen fee {formatUsd(listing.kitchenFeeCents)}
         </p>
-        <p className="fs-numeric">
+        <p className="m-0 fs-numeric">
           Delivery{" "}
           {deliveryCents === null ? "—" : formatUsd(deliveryCents)}
         </p>
-        <p className="fs-numeric">Tip {formatUsd(Math.max(tipCents, 0))}</p>
-        <p className="fs-numeric">
+        <p className="m-0 fs-numeric">Tip {formatUsd(Math.max(tipCents, 0))}</p>
+        <p className="m-0 fs-numeric">
           Tax {taxCents === null ? "—" : formatUsd(taxCents)}
         </p>
-        <p className="fs-numeric">
+        <p className="m-0 fs-numeric">
           Total {totalCents === null ? "—" : formatUsd(totalCents)}
         </p>
       </section>
 
-      {stripeFallbackEnabled ? <p>{STRIPE_FALLBACK_COPY}</p> : null}
-      <p>{PAYMENT_UNAVAILABLE_COPY}</p>
-      {message ? <p role="alert">{message}</p> : null}
+      {stripeFallbackEnabled ? (
+        <p className={helperClass}>{STRIPE_FALLBACK_COPY}</p>
+      ) : null}
+      <p className={helperClass}>{PAYMENT_UNAVAILABLE_COPY}</p>
+      {message ? (
+        <p className={errorClass} role="alert">
+          {message}
+        </p>
+      ) : null}
 
-      <button className={styles.cta} type="submit" disabled={busy || tipCents <= 0}>
+      <Button
+        className="w-full"
+        type="submit"
+        loading={busy}
+        disabled={busy || tipCents <= 0}
+      >
         Save checkout
-      </button>
+      </Button>
     </form>
   );
 }

@@ -7,6 +7,8 @@ import {
   uploadBroadcastPhoto,
   uploadBroadcastReceipt,
 } from "@/app/share/actions";
+import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/cn";
 import {
   BROADCAST_WINDOW_MINUTES,
   BROADCAST_WINDOW_PRESETS,
@@ -25,7 +27,28 @@ import {
   type MealPeriod,
 } from "@/lib/broadcast/types";
 import { PUBLISH_BLOCKED_WITHOUT_LICENSE } from "@/lib/kitchen/types";
-import styles from "./page.module.css";
+import {
+  actionsClass,
+  blockedClass,
+  checkClass,
+  dropzoneClass,
+  errorClass,
+  fieldClass,
+  fieldsetClass,
+  fileClass,
+  formClass,
+  helperClass,
+  inputClass,
+  labelClass,
+  presetClass,
+  presetSelectedClass,
+  previewClass,
+  rowClass,
+  sectionClass,
+  sectionTitleClass,
+  stackClass,
+  successClass,
+} from "@/lib/ui/classes";
 
 const IDLE_STATE: BroadcastActionState = {
   status: "idle",
@@ -99,45 +122,45 @@ export function BroadcastForm({
   const pending = draftPending || photoPending || receiptPending || publishPending;
 
   return (
-    <div className={styles.stack}>
+    <div className={stackClass}>
       {!draft && !broadcastId ? (
-        <p className={styles.helper}>
+        <p className={helperClass}>
           No draft yet. Add a paid meal, then choose how long it stays
           available. The default is {formatBroadcastWindowDuration()}.
         </p>
       ) : null}
 
       {!canPublish ? (
-        <p className={styles.blocked} role="status">
+        <p className={blockedClass} role="status">
           {PUBLISH_BLOCKED_WITHOUT_LICENSE}
         </p>
       ) : null}
 
       {!hasAddress ? (
-        <p className={styles.blocked} role="status">
+        <p className={blockedClass} role="status">
           Add a Baltimore kitchen address on the kitchen page before publishing.
         </p>
       ) : null}
 
-      <form className={styles.form} action={saveDraft}>
+      <form className={formClass} action={saveDraft}>
         <input type="hidden" name="broadcastId" value={broadcastId} />
 
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Photo</h2>
-          <div className={styles.dropzone}>
+        <section className={sectionClass}>
+          <h2 className={sectionTitleClass}>Photo</h2>
+          <div className={dropzoneClass}>
             {previewUrl || draft?.photoIds[0] ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                className={styles.preview}
+                className={previewClass}
                 src={previewUrl ?? `/api/broadcast/photo/${draft?.photoIds[0]}`}
                 alt=""
               />
             ) : (
-              <p className={styles.helper}>Add a photo</p>
+              <p className={helperClass}>Add a photo</p>
             )}
           </div>
           <input
-            className={styles.file}
+            className={fileClass}
             name="photo"
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -146,50 +169,51 @@ export function BroadcastForm({
               setPreviewUrl(file ? URL.createObjectURL(file) : null);
             }}
           />
-          <button
-            className={styles.secondary}
+          <Button
             type="submit"
+            variant="secondary"
             formAction={savePhoto}
+            loading={photoPending}
             disabled={photoPending}
           >
             {photoPending ? "Uploading photo…" : "Upload photo"}
-          </button>
+          </Button>
           {photoState.status === "error" ? (
-            <p className={styles.error} role="alert">
+            <p className={errorClass} role="alert">
               {photoState.message}
             </p>
           ) : null}
           {photoState.status === "success" ? (
-            <p className={styles.success} role="status">
+            <p className={successClass} role="status">
               {photoState.message}
             </p>
           ) : null}
         </section>
 
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor="title">
+        <div className={fieldClass}>
+          <label className={labelClass} htmlFor="title">
             Title
           </label>
           <input
             id="title"
-            className={styles.input}
+            className={inputClass}
             name="title"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             aria-invalid={Boolean(fieldErrors.title)}
           />
           {fieldErrors.title ? (
-            <p className={styles.error}>{fieldErrors.title}</p>
+            <p className={errorClass}>{fieldErrors.title}</p>
           ) : null}
         </div>
 
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor="mealPeriod">
+        <div className={fieldClass}>
+          <label className={labelClass} htmlFor="mealPeriod">
             Meal period
           </label>
           <select
             id="mealPeriod"
-            className={styles.input}
+            className={inputClass}
             name="mealPeriod"
             value={mealPeriod}
             onChange={(event) => setMealPeriod(event.target.value as MealPeriod)}
@@ -202,18 +226,18 @@ export function BroadcastForm({
             ))}
           </select>
           {fieldErrors.mealPeriod ? (
-            <p className={styles.error}>{fieldErrors.mealPeriod}</p>
+            <p className={errorClass}>{fieldErrors.mealPeriod}</p>
           ) : null}
         </div>
 
-        <div className={styles.row}>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="foodPrice">
+        <div className={rowClass}>
+          <div className={fieldClass}>
+            <label className={labelClass} htmlFor="foodPrice">
               Food price
             </label>
             <input
               id="foodPrice"
-              className={`${styles.input} fs-numeric`}
+              className={`${inputClass} fs-numeric`}
               name="foodPrice"
               inputMode="decimal"
               value={foodPrice}
@@ -221,16 +245,16 @@ export function BroadcastForm({
               aria-invalid={Boolean(fieldErrors.foodPrice)}
             />
             {fieldErrors.foodPrice ? (
-              <p className={styles.error}>{fieldErrors.foodPrice}</p>
+              <p className={errorClass}>{fieldErrors.foodPrice}</p>
             ) : null}
           </div>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="kitchenFee">
+          <div className={fieldClass}>
+            <label className={labelClass} htmlFor="kitchenFee">
               Kitchen fee
             </label>
             <input
               id="kitchenFee"
-              className={`${styles.input} fs-numeric`}
+              className={`${inputClass} fs-numeric`}
               name="kitchenFee"
               inputMode="decimal"
               value={kitchenFee}
@@ -238,16 +262,16 @@ export function BroadcastForm({
               aria-invalid={Boolean(fieldErrors.kitchenFee)}
             />
             {fieldErrors.kitchenFee ? (
-              <p className={styles.error}>{fieldErrors.kitchenFee}</p>
+              <p className={errorClass}>{fieldErrors.kitchenFee}</p>
             ) : null}
           </div>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="portionsMax">
+          <div className={fieldClass}>
+            <label className={labelClass} htmlFor="portionsMax">
               Max portions
             </label>
             <input
               id="portionsMax"
-              className={`${styles.input} fs-numeric`}
+              className={`${inputClass} fs-numeric`}
               name="portionsMax"
               inputMode="numeric"
               value={portionsMax}
@@ -255,28 +279,28 @@ export function BroadcastForm({
               aria-invalid={Boolean(fieldErrors.portionsMax)}
             />
             {fieldErrors.portionsMax ? (
-              <p className={styles.error}>{fieldErrors.portionsMax}</p>
+              <p className={errorClass}>{fieldErrors.portionsMax}</p>
             ) : null}
           </div>
         </div>
 
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor="windowDurationMinutes">
+        <div className={fieldClass}>
+          <label className={labelClass} htmlFor="windowDurationMinutes">
             How long this meal stays available
           </label>
-          <p className={styles.helper}>
+          <p className={helperClass}>
             Choose a preset or type a duration in minutes. The default is{" "}
             {formatBroadcastWindowDuration()}.
           </p>
-          <div className={styles.presets}>
+          <div className="flex flex-wrap gap-2">
             {BROADCAST_WINDOW_PRESETS.map((minutes) => (
               <button
                 key={minutes}
-                className={
-                  windowDurationMinutes === String(minutes)
-                    ? `${styles.preset} ${styles.presetSelected}`
-                    : styles.preset
-                }
+                className={cn(
+                  presetClass,
+                  windowDurationMinutes === String(minutes) &&
+                    presetSelectedClass,
+                )}
                 type="button"
                 onClick={() => setWindowDurationMinutes(String(minutes))}
               >
@@ -286,7 +310,7 @@ export function BroadcastForm({
           </div>
           <input
             id="windowDurationMinutes"
-            className={`${styles.input} fs-numeric`}
+            className={`${inputClass} fs-numeric`}
             name="windowDurationMinutes"
             type="number"
             inputMode="numeric"
@@ -297,16 +321,16 @@ export function BroadcastForm({
             aria-invalid={Boolean(fieldErrors.windowDurationMinutes)}
           />
           {fieldErrors.windowDurationMinutes ? (
-            <p className={styles.error}>{fieldErrors.windowDurationMinutes}</p>
+            <p className={errorClass}>{fieldErrors.windowDurationMinutes}</p>
           ) : null}
         </div>
 
-        <div className={styles.field}>
-          <span className={styles.label}>Required ingredients</span>
+        <div className={fieldClass}>
+          <span className={labelClass}>Required ingredients</span>
           {ingredientNames.map((name, index) => (
             <input
               key={`ingredient-${index}`}
-              className={styles.input}
+              className={inputClass}
               name="ingredientName"
               value={name}
               placeholder="Ingredient name"
@@ -317,45 +341,45 @@ export function BroadcastForm({
               }}
             />
           ))}
-          <button
-            className={styles.secondary}
+          <Button
             type="button"
+            variant="secondary"
             onClick={() => setIngredientNames([...ingredientNames, ""])}
           >
             Add ingredient
-          </button>
+          </Button>
         </div>
 
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Receipt scan or manual entry</h2>
-          <p className={styles.helper}>
+        <section className={sectionClass}>
+          <h2 className={sectionTitleClass}>Receipt scan or manual entry</h2>
+          <p className={helperClass}>
             Upload a receipt for OCR, then correct the store and purchase date.
             Manual entry works when OCR is unavailable.
           </p>
-          <div className={styles.row}>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="storeName">
+          <div className={rowClass}>
+            <div className={fieldClass}>
+              <label className={labelClass} htmlFor="storeName">
                 Store
               </label>
               <input
                 id="storeName"
-                className={styles.input}
+                className={inputClass}
                 name="storeName"
                 value={storeName}
                 onChange={(event) => setStoreName(event.target.value)}
                 aria-invalid={Boolean(fieldErrors.storeName)}
               />
               {fieldErrors.storeName ? (
-                <p className={styles.error}>{fieldErrors.storeName}</p>
+                <p className={errorClass}>{fieldErrors.storeName}</p>
               ) : null}
             </div>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="purchasedOn">
+            <div className={fieldClass}>
+              <label className={labelClass} htmlFor="purchasedOn">
                 Purchase date
               </label>
               <input
                 id="purchasedOn"
-                className={styles.input}
+                className={inputClass}
                 name="purchasedOn"
                 type="date"
                 value={purchasedOn}
@@ -363,40 +387,41 @@ export function BroadcastForm({
                 aria-invalid={Boolean(fieldErrors.purchasedOn)}
               />
               {fieldErrors.purchasedOn ? (
-                <p className={styles.error}>{fieldErrors.purchasedOn}</p>
+                <p className={errorClass}>{fieldErrors.purchasedOn}</p>
               ) : null}
             </div>
           </div>
           <input
-            className={styles.file}
+            className={fileClass}
             name="receipt"
             type="file"
             accept="application/pdf,image/jpeg,image/png"
           />
-          <button
-            className={styles.secondary}
+          <Button
             type="submit"
+            variant="secondary"
             formAction={saveReceipt}
+            loading={receiptPending}
             disabled={receiptPending}
           >
             {receiptPending ? "Uploading receipt…" : "Upload receipt"}
-          </button>
+          </Button>
           {receiptState.status === "error" ? (
-            <p className={styles.error} role="alert">
+            <p className={errorClass} role="alert">
               {receiptState.message}
             </p>
           ) : null}
           {receiptState.status === "success" ? (
-            <p className={styles.success} role="status">
+            <p className={successClass} role="status">
               {receiptState.message}
             </p>
           ) : null}
         </section>
 
-        <fieldset className={styles.fieldset}>
-          <legend className={styles.label}>Dietary tags</legend>
+        <fieldset className={fieldsetClass}>
+          <legend className={labelClass}>Dietary tags</legend>
           {DIETARY_OPTIONS.map((option) => (
-            <label key={option.code} className={styles.check}>
+            <label key={option.code} className={checkClass}>
               <input
                 type="checkbox"
                 name="dietaryCode"
@@ -415,9 +440,9 @@ export function BroadcastForm({
           ))}
         </fieldset>
 
-        <fieldset className={styles.fieldset}>
-          <legend className={styles.label}>Allergens</legend>
-          <label className={styles.check}>
+        <fieldset className={fieldsetClass}>
+          <legend className={labelClass}>Allergens</legend>
+          <label className={checkClass}>
             <input
               type="checkbox"
               name="noMajorAllergens"
@@ -427,7 +452,7 @@ export function BroadcastForm({
             {NO_MAJOR_ALLERGENS_LABEL}
           </label>
           {ALLERGEN_OPTIONS.map((option) => (
-            <label key={option.code} className={styles.check}>
+            <label key={option.code} className={checkClass}>
               <input
                 type="checkbox"
                 name="allergenCode"
@@ -445,14 +470,14 @@ export function BroadcastForm({
             </label>
           ))}
           {fieldErrors.allergens ? (
-            <p className={styles.error}>{fieldErrors.allergens}</p>
+            <p className={errorClass}>{fieldErrors.allergens}</p>
           ) : null}
         </fieldset>
 
-        <fieldset className={styles.fieldset}>
-          <legend className={styles.label}>Packaging and utensils checklist</legend>
+        <fieldset className={fieldsetClass}>
+          <legend className={labelClass}>Packaging and utensils checklist</legend>
           {CHECKLIST_LABELS.map((label, index) => (
-            <label key={label} className={styles.check}>
+            <label key={label} className={checkClass}>
               <input
                 type="checkbox"
                 name={`checklist-${index}`}
@@ -468,45 +493,50 @@ export function BroadcastForm({
           ))}
         </fieldset>
 
-        <p className={styles.helper}>
+        <p className={helperClass}>
           Neighborhood: {neighborhoodPublic ?? "Set a neighborhood on the kitchen page."}
         </p>
 
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor="pickupInstructionsPrivate">
+        <div className={fieldClass}>
+          <label className={labelClass} htmlFor="pickupInstructionsPrivate">
             Private pickup instructions
           </label>
           <input
             id="pickupInstructionsPrivate"
-            className={styles.input}
+            className={inputClass}
             name="pickupInstructionsPrivate"
             value={pickupInstructionsPrivate}
             onChange={(event) => setPickupInstructionsPrivate(event.target.value)}
           />
         </div>
 
-        <div className={styles.actions}>
-          <button className={styles.secondary} type="submit" disabled={draftPending}>
+        <div className={actionsClass}>
+          <Button
+            type="submit"
+            variant="secondary"
+            loading={draftPending}
+            disabled={draftPending}
+          >
             {draftPending ? "Saving draft…" : "Save draft"}
-          </button>
-          <button
-            className={styles.primary}
+          </Button>
+          <Button
             type="submit"
             formAction={publishMeal}
+            loading={publishPending}
             disabled={!canPublish || !hasAddress || pending}
           >
             {publishPending ? "Publishing meal…" : "Publish meal"}
-          </button>
+          </Button>
         </div>
         {draftState.status === "error" || publishState.status === "error" ? (
-          <p className={styles.error} role="alert">
+          <p className={errorClass} role="alert">
             {publishState.status === "error"
               ? publishState.message
               : draftState.message}
           </p>
         ) : null}
         {draftState.status === "success" ? (
-          <p className={styles.success} role="status">
+          <p className={successClass} role="status">
             {draftState.message}
           </p>
         ) : null}

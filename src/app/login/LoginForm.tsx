@@ -5,7 +5,14 @@ import {
   sendMagicLink,
   type MagicLinkActionState,
 } from "@/app/login/actions";
-import styles from "./page.module.css";
+import { Button } from "@/components/ui/Button";
+import {
+  errorClass,
+  formClass,
+  helperClass,
+  inputClass,
+  labelClass,
+} from "@/lib/ui/classes";
 
 const INITIAL_STATE: MagicLinkActionState = {
   status: "idle",
@@ -36,8 +43,11 @@ export function LoginForm({
 
   if (showSuccess) {
     return (
-      <div className={styles.form}>
-        <p className={styles.success} role="status">
+      <div className={formClass}>
+        <p
+          className="m-0 rounded-card-compact bg-fresh-tint p-4 text-fresh"
+          role="status"
+        >
           {state.status === "success"
             ? state.message
             : "Check your email for a sign-in link. The link expires in 24 hours."}
@@ -47,16 +57,16 @@ export function LoginForm({
   }
 
   return (
-    <form className={styles.form} action={formAction}>
-      <p className={styles.note}>
+    <form className={formClass} action={formAction}>
+      <p className={helperClass}>
         Enter your email and we will send a one-time sign-in link.
       </p>
-      <label className={styles.label} htmlFor="email">
+      <label className={labelClass} htmlFor="email">
         Email
       </label>
       <input
         id="email"
-        className={styles.input}
+        className={inputClass}
         name="email"
         type="email"
         autoComplete="email"
@@ -67,18 +77,18 @@ export function LoginForm({
         aria-describedby={errorMessage ? "login-error" : "login-status"}
       />
       {errorMessage ? (
-        <p className={styles.error} id="login-error" role="alert">
+        <p className={errorClass} id="login-error" role="alert">
           {errorMessage}
         </p>
       ) : null}
-      <button
-        className={styles.button}
+      <Button
         type="submit"
+        loading={pending}
         disabled={!readyForMagicLink || pending}
       >
         {pending ? "Sending magic link…" : "Send magic link"}
-      </button>
-      <p className={styles.note} id="login-status" role="status">
+      </Button>
+      <p className={helperClass} id="login-status" role="status">
         {readyForMagicLink
           ? pending
             ? "Sending your sign-in link."

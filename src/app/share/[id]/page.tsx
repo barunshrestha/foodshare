@@ -9,7 +9,7 @@ import {
 } from "@/lib/broadcast/types";
 import { formatTimeRemaining } from "@/lib/broadcast/window";
 import { getKitchenForUser } from "@/lib/kitchen/profile";
-import styles from "../page.module.css";
+import { previewClass, stackClass, successClass } from "@/lib/ui/classes";
 
 export default async function ShareManagePage({
   params,
@@ -22,7 +22,7 @@ export default async function ShareManagePage({
   if (!isSignedIn(session)) {
     return (
       <PlaceholderPage title="Manage share">
-        <p>Sign in to view this broadcast.</p>
+        <p className="m-0">Sign in to view this broadcast.</p>
       </PlaceholderPage>
     );
   }
@@ -31,7 +31,7 @@ export default async function ShareManagePage({
   if (!kitchen) {
     return (
       <PlaceholderPage title="Manage share">
-        <p>No kitchen found for this broadcast.</p>
+        <p className="m-0">No kitchen found for this broadcast.</p>
       </PlaceholderPage>
     );
   }
@@ -48,7 +48,7 @@ export default async function ShareManagePage({
   if (loadError) {
     return (
       <PlaceholderPage title="Manage share">
-        <p role="alert">Could not load this broadcast. Try again in a moment.</p>
+        <p className="m-0" role="alert">Could not load this broadcast. Try again in a moment.</p>
       </PlaceholderPage>
     );
   }
@@ -56,51 +56,51 @@ export default async function ShareManagePage({
   if (!broadcast) {
     return (
       <PlaceholderPage title="Manage share">
-        <p>No broadcast found for this kitchen.</p>
+        <p className="m-0">No broadcast found for this kitchen.</p>
       </PlaceholderPage>
     );
   }
 
   return (
     <PlaceholderPage title={broadcast.title}>
-      <div className={styles.stack}>
+      <div className={stackClass}>
         {broadcast.photoIds[0] ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            className={styles.preview}
+            className={`${previewClass} rounded-card`}
             src={`/api/broadcast/photo/${broadcast.photoIds[0]}`}
             alt=""
           />
         ) : null}
-        <p>{mealPeriodLabel(broadcast.mealPeriod)}</p>
-        <p className="fs-numeric">Food price {formatUsd(broadcast.priceCents)}</p>
-        <p className="fs-numeric">
+        <p className="m-0">{mealPeriodLabel(broadcast.mealPeriod)}</p>
+        <p className="m-0 fs-numeric">Food price {formatUsd(broadcast.priceCents)}</p>
+        <p className="m-0 fs-numeric">
           Kitchen fee{" "}
           {broadcast.kitchenFeeCents === null
             ? "not set"
             : formatUsd(broadcast.kitchenFeeCents)}
         </p>
-        <p className="fs-numeric">
+        <p className="m-0 fs-numeric">
           {broadcast.remainingPortions} portions remaining
         </p>
         {broadcast.status === "published" ? (
-          <p className="fs-numeric">
+          <p className="m-0 fs-numeric">
             {formatTimeRemaining(broadcast.timeRemainingMs)}
           </p>
         ) : null}
-        <p>Status: {broadcast.status}</p>
+        <p className="m-0">Status: {broadcast.status}</p>
         {broadcast.neighborhoodPublic ? (
-          <p>{broadcast.neighborhoodPublic}</p>
+          <p className="m-0">{broadcast.neighborhoodPublic}</p>
         ) : null}
         {broadcast.status === "expired" ? (
-          <p>This broadcast is no longer open.</p>
+          <p className="m-0">This broadcast is no longer open.</p>
         ) : null}
         {broadcast.status === "published" ? (
-          <p className={styles.success} role="status">
+          <p className={successClass} role="status">
             Meal published
           </p>
         ) : null}
-        <p>
+        <p className="m-0">
           <Link href="/share">Back to share</Link>
         </p>
       </div>

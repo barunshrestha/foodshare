@@ -10,10 +10,17 @@ import {
   mealPeriodLabel,
 } from "@/lib/broadcast/types";
 import { formatTimeRemaining } from "@/lib/broadcast/window";
+import { cn } from "@/lib/cn";
 import { clampListingQuantity } from "@/lib/listing/allergens";
 import { remainingCountdownMs } from "@/lib/listing/countdown";
 import type { PublicListingDetail } from "@/lib/listing/types";
-import styles from "./listing.module.css";
+import { buttonVariants } from "@/components/ui/button-variants";
+import {
+  freshnessBadgeClass,
+  metaClass,
+  overlayBadgeClass,
+  pageClass,
+} from "@/lib/ui/classes";
 
 function allergenLabel(code: string): string {
   return ALLERGEN_OPTIONS.find((option) => option.code === code)?.label ?? code;
@@ -22,6 +29,9 @@ function allergenLabel(code: string): string {
 function dietaryLabel(code: string): string {
   return DIETARY_OPTIONS.find((option) => option.code === code)?.label ?? code;
 }
+
+const stepperButtonClass =
+  "inline-flex min-h-11 items-center rounded-pill border border-border bg-canvas px-4 text-ink disabled:bg-surface-strong disabled:text-ink-tertiary";
 
 export function ListingDetail({
   listing,
@@ -69,37 +79,42 @@ export function ListingDetail({
     return listing.allergenCodes.map(allergenLabel).join(", ");
   }, [listing.allergenCodes, listing.noMajorAllergens]);
 
+  const badgeTone = expiredNow ? "expired" : listing.freshnessTone;
+
   return (
-    <article className={`fs-page ${styles.page}`}>
-      <p className={styles.back}>
+    <article className={`${pageClass} gap-4 pb-24 md:max-w-[720px]`}>
+      <p className={metaClass}>
         <Link href="/">Back to meals</Link>
       </p>
 
-      <div className={styles.hero}>
+      <div className="relative">
         {photoUrl && !photoFailed ? (
           // Public listing photos stay gated on a discoverable paid broadcast.
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            className={styles.photo}
+            className="aspect-video w-full rounded-card bg-surface-strong object-cover"
             src={photoUrl}
             alt=""
             onError={() => setPhotoFailed(true)}
           />
         ) : (
-          <div className={styles.photo} />
+          <div className="aspect-video w-full rounded-card bg-surface-strong" />
         )}
-        <span className={`${styles.badge} ${styles[listing.freshnessTone]}`}>
+        <span className={cn(overlayBadgeClass, freshnessBadgeClass[badgeTone])}>
           {expiredNow ? "No longer available" : listing.freshnessLabel}
         </span>
       </div>
 
       {listing.photoUrls.length > 1 ? (
-        <div className={styles.thumbs} aria-label="More photos">
+        <div className="flex items-center gap-2" aria-label="More photos">
           {listing.photoUrls.map((url, index) => (
             <button
               key={url}
               type="button"
-              className={styles.thumb}
+              className={cn(
+                stepperButtonClass,
+                index === photoIndex && "border-primary bg-primary-tint",
+              )}
               aria-pressed={index === photoIndex}
               onClick={() => {
                 setPhotoIndex(index);
@@ -112,28 +127,35 @@ export function ListingDetail({
         </div>
       ) : null}
 
-      <header className={styles.header}>
-        <h1 className={styles.title}>{listing.title}</h1>
-        <p className={styles.meta}>
+      <header className="flex flex-col gap-2">
+        <h1 className="m-0 text-display text-ink">{listing.title}</h1>
+        <p className={metaClass}>
           {mealPeriodLabel(listing.mealPeriod)}
           {listing.neighborhoodPublic ? ` · ${listing.neighborhoodPublic}` : ""}
           {listing.distanceLabel ? ` · ${listing.distanceLabel}` : ""}
         </p>
-        <p className={`${styles.countdown} fs-numeric`}>
+        <p className={`${metaClass} fs-numeric`}>
           {expiredNow ? "0 min left" : formatTimeRemaining(remainingMs)}
         </p>
       </header>
 
-      <section className={styles.brand} aria-labelledby="kitchen-heading">
+      <section className="flex flex-row items-center gap-2" aria-labelledby="kitchen-heading">
         <h2 id="kitchen-heading" className="sr-only">
           Kitchen
         </h2>
         {listing.kitchen.avatarUrl ? (
           // Public kitchen avatars are served by brand slug.
           // eslint-disable-next-line @next/next/no-img-element
-          <img className={styles.avatar} src={listing.kitchen.avatarUrl} alt="" />
+          <img
+            className="size-12 rounded-pill bg-surface-strong object-cover"
+            src={listing.kitchen.avatarUrl}
+            alt=""
+          />
         ) : (
-          <div className={styles.avatar} aria-hidden="true">
+          <div
+            className="grid size-12 place-items-center rounded-pill bg-surface-strong"
+            aria-hidden="true"
+          >
             {listing.kitchen.brandName.slice(0, 1).toUpperCase()}
           </div>
         )}
@@ -141,9 +163,11 @@ export function ListingDetail({
           <Link href={`/kitchens/${listing.kitchen.brandSlug}`}>
             {listing.kitchen.brandName}
           </Link>
-          <p className={styles.badges}>
+          <p className={metaClass}>
             {listing.licenseBadge ? (
-              <span className={styles.license}>{listing.licenseBadge}</span>
+              <span className="mr-2 font-semibold text-fresh">
+                {listing.licenseBadge}
+              </span>
             ) : null}
             <span>{listing.inspectionLabel}</span>
           </p>
@@ -151,37 +175,47 @@ export function ListingDetail({
       </section>
 
       {listing.dietaryCodes.length > 0 ? (
-        <p className={styles.meta}>
+        <p className={metaClass}>
           {listing.dietaryCodes.map(dietaryLabel).join(" · ")}
         </p>
       ) : null}
 
-      <section className={styles.block} aria-labelledby="ingredients-heading">
-        <h2 id="ingredients-heading">Ingredients</h2>
-        <ul>
+      <section className="flex flex-col gap-2" aria-labelledby="ingredients-heading">
+        <h2 id="ingredients-heading" className="m-0 text-section text-ink">
+          Ingredients
+        </h2>
+        <ul className="m-0 pl-5">
           {listing.ingredientNames.map((name) => (
             <li key={name}>{name}</li>
           ))}
         </ul>
-        <p className={styles.meta}>
+        <p className={metaClass}>
           {listing.storeName ?? "Store not listed"}
           {listing.purchasedOn ? ` · Purchased ${listing.purchasedOn}` : ""}
         </p>
       </section>
 
-      <section className={styles.allergens} aria-labelledby="allergens-heading">
-        <h2 id="allergens-heading">Allergens</h2>
-        <p>{allergenText}</p>
+      <section
+        className="flex flex-col gap-2 rounded-card bg-ink p-4 text-ink-inverse"
+        aria-labelledby="allergens-heading"
+      >
+        <h2 id="allergens-heading" className="m-0 text-section">
+          Allergens
+        </h2>
+        <p className="m-0">{allergenText}</p>
       </section>
 
       {needsAck ? (
-        <section className={styles.warning} role="alert">
-          <h2>Allergen warning</h2>
-          <p>
+        <section
+          className="flex flex-col gap-2 rounded-card bg-urgent-tint p-4 text-urgent"
+          role="alert"
+        >
+          <h2 className="m-0 text-section">Allergen warning</h2>
+          <p className="m-0">
             This meal lists {allergenWarnings.map(allergenLabel).join(", ")},
             which matches a saved exclusion.
           </p>
-          <label className={styles.ack}>
+          <label className="flex items-start gap-2">
             <input
               type="checkbox"
               checked={acknowledged}
@@ -192,9 +226,11 @@ export function ListingDetail({
         </section>
       ) : null}
 
-      <section className={styles.block} aria-labelledby="packaging-heading">
-        <h2 id="packaging-heading">Packaging and utensils</h2>
-        <ul>
+      <section className="flex flex-col gap-2" aria-labelledby="packaging-heading">
+        <h2 id="packaging-heading" className="m-0 text-section text-ink">
+          Packaging and utensils
+        </h2>
+        <ul className="m-0 pl-5">
           {listing.packagingItems.map((item) => (
             <li key={item.label}>
               {item.label}
@@ -204,20 +240,23 @@ export function ListingDetail({
         </ul>
       </section>
 
-      <section className={styles.block} aria-labelledby="price-heading">
-        <h2 id="price-heading">Price</h2>
-        <p className="fs-numeric">Food {formatUsd(listing.priceCents)}</p>
-        <p className="fs-numeric">
+      <section className="flex flex-col gap-2" aria-labelledby="price-heading">
+        <h2 id="price-heading" className="m-0 text-section text-ink">
+          Price
+        </h2>
+        <p className="m-0 fs-numeric">Food {formatUsd(listing.priceCents)}</p>
+        <p className="m-0 fs-numeric">
           Kitchen fee {formatUsd(listing.kitchenFeeCents)}
         </p>
-        <p className="fs-numeric">
+        <p className="m-0 fs-numeric">
           {listing.remainingPortions} of {listing.portionsMax} portions left
         </p>
       </section>
 
       {listing.orderable && !expiredNow ? (
-        <div className={styles.stepper}>
+        <div className="flex items-center gap-2">
           <button
+            className={stepperButtonClass}
             type="button"
             onClick={() =>
               setQuantity((current) =>
@@ -230,6 +269,7 @@ export function ListingDetail({
           </button>
           <span className="fs-numeric">{quantity}</span>
           <button
+            className={stepperButtonClass}
             type="button"
             onClick={() =>
               setQuantity((current) =>
@@ -242,18 +282,25 @@ export function ListingDetail({
           </button>
         </div>
       ) : (
-        <p className={styles.unavailable} role="status">
+        <p className="m-0" role="status">
           This meal is no longer available to order.
         </p>
       )}
 
-      <div className={styles.ctaBar}>
+      <div className="sticky bottom-0 bg-canvas py-3">
         {canCheckout ? (
-          <Link className={styles.cta} href={checkoutHref}>
+          <Link
+            className={cn(buttonVariants({ variant: "primary" }), "w-full")}
+            href={checkoutHref}
+          >
             Continue to checkout
           </Link>
         ) : (
-          <button className={styles.cta} type="button" disabled>
+          <button
+            className={cn(buttonVariants({ variant: "primary" }), "w-full")}
+            type="button"
+            disabled
+          >
             Continue to checkout
           </button>
         )}
@@ -264,19 +311,19 @@ export function ListingDetail({
 
 export function ListingDetailSkeleton() {
   return (
-    <div className={`fs-page ${styles.page}`} aria-busy="true">
-      <div className={styles.photo} />
-      <div className={styles.skelTitle} />
-      <div className={styles.skelMeta} />
+    <div className={`${pageClass} gap-4 md:max-w-[720px]`} aria-busy="true">
+      <div className="aspect-video w-full rounded-card bg-surface-strong" />
+      <div className="h-4 w-[70%] rounded-pill bg-surface-strong" />
+      <div className="h-4 w-[40%] rounded-pill bg-surface-strong" />
     </div>
   );
 }
 
 export function ListingNotFound() {
   return (
-    <div className="fs-page">
-      <h1>Meal not found</h1>
-      <p>This listing is not available.</p>
+    <div className={pageClass}>
+      <h1 className="m-0 text-title text-ink">Meal not found</h1>
+      <p className="m-0 text-body text-ink">This listing is not available.</p>
       <Link href="/">Back to meals</Link>
     </div>
   );

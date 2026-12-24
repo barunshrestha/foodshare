@@ -13,8 +13,8 @@ export default async function SharePage() {
   if (!isSignedIn(session)) {
     return (
       <PlaceholderPage title="Share a meal">
-        <p>Sign in to publish a paid meal. FoodShare does not offer free listings.</p>
-        <p>
+        <p className="m-0">Sign in to publish a paid meal. FoodShare does not offer free listings.</p>
+        <p className="m-0">
           <Link href="/login">Sign in</Link>
         </p>
       </PlaceholderPage>
@@ -33,7 +33,7 @@ export default async function SharePage() {
   if (loadError) {
     return (
       <PlaceholderPage title="Share a meal">
-        <p role="alert">Could not load the broadcast form. Try again in a moment.</p>
+        <p className="m-0" role="alert">Could not load the broadcast form. Try again in a moment.</p>
       </PlaceholderPage>
     );
   }
@@ -41,8 +41,8 @@ export default async function SharePage() {
   if (!kitchen) {
     return (
       <PlaceholderPage title="Share a meal">
-        <p>Save a kitchen profile before publishing a paid meal.</p>
-        <p>
+        <p className="m-0">Save a kitchen profile before publishing a paid meal.</p>
+        <p className="m-0">
           <Link href="/kitchen">Go to kitchen profile</Link>
         </p>
       </PlaceholderPage>

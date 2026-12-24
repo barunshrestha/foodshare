@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DISPATCH_STARTED_COPY, READY_PROMPT_COPY } from "@/lib/checkout/copy";
-import styles from "./orders.module.css";
+import { checkClass, errorClass, helperClass, successClass } from "@/lib/ui/classes";
 
 export function ReadyForPickupSlider({
   orderId,
@@ -41,10 +41,15 @@ export function ReadyForPickupSlider({
   }
 
   return (
-    <div className={styles.ready}>
-      {overdue && !ready ? <p role="status">{READY_PROMPT_COPY}</p> : null}
-      <label className={styles.slider}>
+    <div className="flex flex-col gap-3">
+      {overdue && !ready ? (
+        <p className={helperClass} role="status">
+          {READY_PROMPT_COPY}
+        </p>
+      ) : null}
+      <label className={checkClass}>
         <input
+          className="size-6"
           type="checkbox"
           role="switch"
           checked={ready}
@@ -55,8 +60,12 @@ export function ReadyForPickupSlider({
         />
         Ready for pickup
       </label>
-      {ready ? <p>{DISPATCH_STARTED_COPY}</p> : null}
-      {message ? <p role="alert">{message}</p> : null}
+      {ready ? <p className={successClass}>{DISPATCH_STARTED_COPY}</p> : null}
+      {message ? (
+        <p className={errorClass} role="alert">
+          {message}
+        </p>
+      ) : null}
     </div>
   );
 }

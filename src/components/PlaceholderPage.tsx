@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import styles from "./PlaceholderPage.module.css";
+import { pageClass, pageTitleClass } from "@/lib/ui/classes";
 
 export function PlaceholderPage({
   title,
@@ -9,10 +9,10 @@ export function PlaceholderPage({
   children: ReactNode;
 }) {
   return (
-    <div className={`fs-page ${styles.page}`}>
-      <h1 className={styles.title}>{title}</h1>
-      <div className={styles.card}>
-        <div className={styles.body}>{children}</div>
+    <div className={`${pageClass} gap-4`}>
+      <h1 className={pageTitleClass}>{title}</h1>
+      <div className="rounded-card border border-border bg-surface p-4 shadow-card">
+        <div className="flex flex-col gap-3 text-ink">{children}</div>
       </div>
     </div>
   );
