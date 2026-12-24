@@ -9,6 +9,15 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "12mb",
     },
   },
+  async redirects() {
+    return [
+      {
+        source: "/kitchen",
+        destination: "/profile/kitchen",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -10,7 +10,6 @@ const NAV_LINKS = [
   { href: "/search", label: "Search" },
   { href: "/orders", label: "Orders" },
   { href: "/share", label: "Share" },
-  { href: "/kitchen", label: "Kitchen" },
   { href: "/profile", label: "Profile" },
 ] as const;
 
@@ -20,7 +19,6 @@ const navItemClass =
 export async function AppShell({ children }: { children: ReactNode }) {
   const session = await getSession();
   const signedIn = isSignedIn(session);
-  const kitchenLabel = session?.publicKitchenBrand?.brandName ?? "Kitchen";
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
@@ -43,7 +41,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
           >
             {NAV_LINKS.map((link) => (
               <Link key={link.href} className={navItemClass} href={link.href}>
-                {link.href === "/kitchen" ? kitchenLabel : link.label}
+                {link.label}
               </Link>
             ))}
             {signedIn ? (
