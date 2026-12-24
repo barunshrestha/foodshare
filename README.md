@@ -15,6 +15,7 @@ Project skills live in `.cursor/skills/`. Cursor agents should read the relevant
 | Design system | [`.cursor/skills/doordash-design-system/SKILL.md`](.cursor/skills/doordash-design-system/SKILL.md) | Color, type, spacing, radius, elevation, sticky chrome, touch targets, and WCAG AA contrast |
 | Marketplace UX | [`.cursor/skills/foodshare-marketplace-ux/SKILL.md`](.cursor/skills/foodshare-marketplace-ux/SKILL.md) | Discovery home, listing cards, map/list browse, detail, claim/reserve, pickup stepper, and the 60-second share flow |
 | Component patterns | [`.cursor/skills/foodshare-component-patterns/SKILL.md`](.cursor/skills/foodshare-component-patterns/SKILL.md) | Top bar, carousels, cards, skeletons, claim sheet, badges, chips, empty/error states, and breakpoints |
+| Tailwind styling | [`.cursor/skills/foodshare-tailwind-styling/SKILL.md`](.cursor/skills/foodshare-tailwind-styling/SKILL.md) | Tailwind CSS v4 setup, `@theme` tokens, `cn()`, `cva`, static class maps, mobile-first layout, touch targets, and sticky chrome |
 | Implementation plan | [`.cursor/skills/foodshare-implementation-plan/SKILL.md`](.cursor/skills/foodshare-implementation-plan/SKILL.md) | Phased plan covering journeys, stack, data model, geo/filtering, safety guardrails, MVP vs Phase 2, and tests |
 
 Locked MVP rules override older free-sharing copy in the skills.
