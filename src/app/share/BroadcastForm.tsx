@@ -138,7 +138,7 @@ export function BroadcastForm({
 
       {!hasAddress ? (
         <p className={blockedClass} role="status">
-          Add a Baltimore kitchen address on the kitchen page before publishing.
+          Add a Baltimore kitchen address on your kitchen profile before publishing.
         </p>
       ) : null}
 

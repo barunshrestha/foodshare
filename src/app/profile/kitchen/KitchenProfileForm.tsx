@@ -5,7 +5,7 @@ import {
   saveKitchenProfile,
   uploadKitchenAvatar,
   uploadKitchenLicense,
-} from "@/app/kitchen/actions";
+} from "@/app/profile/kitchen/actions";
 import { Button } from "@/components/ui/Button";
 import {
   BALTIMORE_CITY,

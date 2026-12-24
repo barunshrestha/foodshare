@@ -26,7 +26,8 @@ function signedOutState(): KitchenActionState {
 }
 
 function revalidateKitchenPages(brandSlug?: string | null) {
-  revalidatePath("/kitchen");
+  revalidatePath("/profile");
+  revalidatePath("/profile/kitchen");
   revalidatePath("/", "layout");
   if (brandSlug) {
     revalidatePath(`/kitchens/${brandSlug}`);

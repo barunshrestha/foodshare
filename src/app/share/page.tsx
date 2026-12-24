@@ -43,7 +43,7 @@ export default async function SharePage() {
       <PlaceholderPage title="Share a meal">
         <p className="m-0">Save a kitchen profile before publishing a paid meal.</p>
         <p className="m-0">
-          <Link href="/kitchen">Go to kitchen profile</Link>
+          <Link href="/profile/kitchen">Go to kitchen profile</Link>
         </p>
       </PlaceholderPage>
     );
