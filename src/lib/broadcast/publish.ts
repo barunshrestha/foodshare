@@ -1,4 +1,5 @@
 import { prisma } from "../db";
+import { parseBroadcastWindowMinutes } from "../config/broadcast";
 import { getBroadcastActivePortions } from "../domain/active-portions-query";
 import { DomainRuleError } from "../domain/errors";
 import { assertPublishReady } from "../domain/publish";
@@ -129,7 +130,18 @@ export async function publishBroadcastForKitchen(input: {
   }
 
   const now = input.now ?? new Date();
-  const window = publishedWindowFrom(now);
+  const parsedDuration = parseBroadcastWindowMinutes(
+    input.fields.windowDurationMinutes ?? broadcast.windowDurationMinutes,
+  );
+  if (!parsedDuration.ok) {
+    return {
+      ok: false,
+      message: parsedDuration.message,
+      fieldErrors: { windowDurationMinutes: parsedDuration.message },
+    };
+  }
+
+  const window = publishedWindowFrom(now, parsedDuration.minutes);
   const licenseUploadCount = await prisma.licenseUpload.count({
     where: { kitchenId: kitchen.id },
   });
@@ -166,6 +178,7 @@ export async function publishBroadcastForKitchen(input: {
           : null,
       windowStartsAt: window.windowStartsAt,
       windowEndsAt: window.windowEndsAt,
+      windowDurationMinutes: parsedDuration.minutes,
     });
   } catch (error) {
     return {
@@ -184,6 +197,7 @@ export async function publishBroadcastForKitchen(input: {
       publishedAt: now,
       windowStartsAt: window.windowStartsAt,
       windowEndsAt: window.windowEndsAt,
+      windowDurationMinutes: parsedDuration.minutes,
       neighborhoodPublic: kitchen.neighborhoodPublic,
       latitude: kitchen.latitude,
       longitude: kitchen.longitude,

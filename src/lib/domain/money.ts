@@ -1,8 +1,9 @@
+import { BROADCAST_WINDOW_MS } from "../config/broadcast";
 import { DomainRuleError } from "./errors";
 
 export const LICENSE_UPLOADED_BADGE = "License uploaded";
 export const CHECKOUT_HOLD_MINUTES = 10;
-export const BROADCAST_WINDOW_MS = 60 * 60 * 1000;
+export { BROADCAST_WINDOW_MS };
 
 export type FulfillmentMethod = "pickup" | "delivery";
 export type PaymentProcessor = "doordash" | "stripe_fallback";

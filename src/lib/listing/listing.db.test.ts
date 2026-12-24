@@ -6,6 +6,7 @@ import { CHECKLIST_LABELS } from "../broadcast/types.ts";
 import { saveBroadcastDraftForKitchen } from "../broadcast/draft.ts";
 import { publishBroadcastForKitchen } from "../broadcast/publish.ts";
 import { getDiscoverableBroadcastPhoto } from "../discovery/query.ts";
+import { BROADCAST_WINDOW_MS } from "../config/broadcast.ts";
 import { loadPublicListingDetail } from "./query.ts";
 
 const testEmail = `listing-${Date.now()}@example.com`;
@@ -146,7 +147,7 @@ describe("listing detail persistence", () => {
     await prisma.broadcast.update({
       where: { id: draft.broadcastId },
       data: {
-        windowStartsAt: new Date(endedAt.getTime() - 60 * 60 * 1000),
+        windowStartsAt: new Date(endedAt.getTime() - BROADCAST_WINDOW_MS),
         windowEndsAt: endedAt,
       },
     });

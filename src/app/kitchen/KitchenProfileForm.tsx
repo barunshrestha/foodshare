@@ -198,6 +198,10 @@ export function KitchenProfileForm({
             <label className={styles.label} htmlFor="streetLine1">
               Street address
             </label>
+            <p className={styles.helper}>
+              Saved once on this kitchen profile. Couriers use it as the pickup
+              address for every listing.
+            </p>
             <input
               id="streetLine1"
               className={styles.input}

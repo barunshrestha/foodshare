@@ -1,0 +1,331 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { formatUsd } from "@/lib/broadcast/types";
+import {
+  DELIVERY_UNAVAILABLE_COPY,
+  PAYMENT_UNAVAILABLE_COPY,
+  STRIPE_FALLBACK_COPY,
+  TIP_REQUIRED_COPY,
+} from "@/lib/checkout/copy";
+import type { PublicListingDetail } from "@/lib/listing/types";
+import styles from "./checkout.module.css";
+
+type QuoteCard = {
+  provider: "doordash" | "uber_eats";
+  amountCents: number;
+  etaMinutes: number;
+  source: "stub" | "live";
+};
+
+export function CheckoutForm({
+  listing,
+  quantity,
+  kitchenHasPickupAddress,
+  stripeFallbackEnabled,
+}: {
+  listing: PublicListingDetail;
+  quantity: number;
+  kitchenHasPickupAddress: boolean;
+  stripeFallbackEnabled: boolean;
+}) {
+  const router = useRouter();
+  const [fulfillment, setFulfillment] = useState<"pickup" | "delivery">(
+    "pickup",
+  );
+  const [provider, setProvider] = useState<"doordash" | "uber_eats" | null>(
+    null,
+  );
+  const [streetLine1, setStreetLine1] = useState("");
+  const [streetLine2, setStreetLine2] = useState("");
+  const [city, setCity] = useState("Baltimore");
+  const [state, setState] = useState("MD");
+  const [postalCode, setPostalCode] = useState("21202");
+  const [tipDollars, setTipDollars] = useState("2.00");
+  const [acknowledged, setAcknowledged] = useState(
+    listing.allergenCodes.length === 0,
+  );
+  const [quotes, setQuotes] = useState<QuoteCard[]>([]);
+  const [taxCents, setTaxCents] = useState<number | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const selectedQuote = quotes.find((quote) => quote.provider === provider);
+  const deliveryCents =
+    fulfillment === "pickup" ? 0 : (selectedQuote?.amountCents ?? null);
+  const foodSubtotalCents = listing.priceCents * quantity;
+  const tipCents = Math.round(Number(tipDollars) * 100) || 0;
+  const totalFeeCents =
+    listing.kitchenFeeCents + (deliveryCents ?? 0) + Math.max(tipCents, 0);
+  const totalCents =
+    taxCents === null
+      ? null
+      : foodSubtotalCents + totalFeeCents + taxCents;
+
+  const deliveryBlocked =
+    fulfillment === "delivery" &&
+    (!kitchenHasPickupAddress || quotes.length === 0);
+
+  async function lookupTax() {
+    const response = await fetch("/api/checkout/tax", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        streetLine1,
+        city,
+        state,
+        postalCode,
+        taxableCents: foodSubtotalCents,
+      }),
+    });
+    const payload = (await response.json()) as { taxCents?: number };
+    if (typeof payload.taxCents === "number") {
+      setTaxCents(payload.taxCents);
+    }
+  }
+
+  async function loadQuotes() {
+    setBusy(true);
+    setMessage(null);
+    const response = await fetch("/api/checkout/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        listingId: listing.id,
+        dropoff: { streetLine1, streetLine2, city, state, postalCode },
+      }),
+    });
+    const payload = (await response.json()) as {
+      ok: boolean;
+      quotes?: Array<
+        | { ok: true; quote: QuoteCard }
+        | { ok: false; provider: "doordash" | "uber_eats" }
+      >;
+      reason?: string;
+    };
+    setBusy(false);
+
+    if (!payload.ok) {
+      setQuotes([]);
+      setFulfillment("pickup");
+      setProvider(null);
+      setMessage(payload.reason ?? DELIVERY_UNAVAILABLE_COPY);
+      return;
+    }
+
+    const available = (payload.quotes ?? [])
+      .filter((quote): quote is { ok: true; quote: QuoteCard } => quote.ok)
+      .map((quote) => quote.quote);
+    setQuotes(available);
+    if (available.length === 0) {
+      setFulfillment("pickup");
+      setProvider(null);
+      setMessage(DELIVERY_UNAVAILABLE_COPY);
+      return;
+    }
+
+    setProvider(available[0]?.provider ?? null);
+    await lookupTax();
+  }
+
+  async function submit() {
+    setBusy(true);
+    setMessage(null);
+    const response = await fetch("/api/checkout/place", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        listingId: listing.id,
+        quantity,
+        fulfillment,
+        deliveryProvider: fulfillment === "delivery" ? provider : null,
+        streetLine1,
+        streetLine2,
+        city,
+        state,
+        postalCode,
+        tipDollars,
+        allergenAcknowledged: acknowledged,
+      }),
+    });
+    const payload = (await response.json()) as {
+      ok: boolean;
+      orderId?: string;
+      message?: string;
+    };
+    setBusy(false);
+
+    if (!payload.ok || !payload.orderId) {
+      setMessage(payload.message ?? "Checkout could not be saved.");
+      return;
+    }
+
+    router.push(`/orders/${payload.orderId}`);
+  }
+
+  const allergenText = useMemo(() => {
+    if (listing.allergenCodes.length === 0) {
+      return "No major allergens declared";
+    }
+    return listing.allergenCodes.join(", ");
+  }, [listing.allergenCodes]);
+
+  return (
+    <form
+      className={`fs-page ${styles.page}`}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit();
+      }}
+    >
+      <h1>Checkout</h1>
+      <p>
+        {listing.title} · {quantity} · {listing.kitchen.brandName}
+      </p>
+
+      <fieldset className={styles.block}>
+        <legend>Fulfillment</legend>
+        <label>
+          <input
+            type="radio"
+            name="fulfillment"
+            checked={fulfillment === "pickup"}
+            onChange={() => {
+              setFulfillment("pickup");
+              setProvider(null);
+            }}
+          />
+          Pickup
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="fulfillment"
+            checked={fulfillment === "delivery"}
+            onChange={() => setFulfillment("delivery")}
+          />
+          Delivery
+        </label>
+      </fieldset>
+
+      <div className={styles.block}>
+        <label>
+          Street address
+          <input
+            value={streetLine1}
+            onChange={(event) => setStreetLine1(event.target.value)}
+            autoComplete="address-line1"
+          />
+        </label>
+        <label>
+          Apartment, suite, or unit
+          <input
+            value={streetLine2}
+            onChange={(event) => setStreetLine2(event.target.value)}
+            autoComplete="address-line2"
+          />
+        </label>
+        <label>
+          City
+          <input value={city} onChange={(event) => setCity(event.target.value)} />
+        </label>
+        <label>
+          State
+          <input
+            value={state}
+            onChange={(event) => setState(event.target.value)}
+          />
+        </label>
+        <label>
+          ZIP
+          <input
+            value={postalCode}
+            onChange={(event) => setPostalCode(event.target.value)}
+          />
+        </label>
+        <button
+          type="button"
+          onClick={() => {
+            void lookupTax();
+            if (fulfillment === "delivery") {
+              void loadQuotes();
+            }
+          }}
+        >
+          {fulfillment === "delivery" ? "Get delivery quotes" : "Look up tax"}
+        </button>
+      </div>
+
+      {fulfillment === "delivery" ? (
+        <div className={styles.block}>
+          <h2>Delivery provider</h2>
+          {quotes.map((quote) => (
+            <label key={quote.provider} className={styles.quote}>
+              <input
+                type="radio"
+                name="provider"
+                checked={provider === quote.provider}
+                onChange={() => setProvider(quote.provider)}
+              />
+              {quote.provider === "doordash" ? "DoorDash" : "Uber Eats"} ·{" "}
+              {formatUsd(quote.amountCents)} · {quote.etaMinutes} min
+              {quote.source === "stub" ? " · estimate" : ""}
+            </label>
+          ))}
+          {deliveryBlocked ? <p>{DELIVERY_UNAVAILABLE_COPY}</p> : null}
+        </div>
+      ) : null}
+
+      <label className={styles.block}>
+        Tip
+        <input
+          value={tipDollars}
+          onChange={(event) => setTipDollars(event.target.value)}
+        />
+      </label>
+      {tipCents <= 0 ? <p>{TIP_REQUIRED_COPY}</p> : null}
+
+      <section className={styles.allergens}>
+        <h2>Allergens</h2>
+        <p>{allergenText}</p>
+        {listing.allergenCodes.length > 0 ? (
+          <label>
+            <input
+              type="checkbox"
+              checked={acknowledged}
+              onChange={(event) => setAcknowledged(event.target.checked)}
+            />
+            I understand the allergen list.
+          </label>
+        ) : null}
+      </section>
+
+      <section className={styles.lines}>
+        <p className="fs-numeric">Food {formatUsd(foodSubtotalCents)}</p>
+        <p className="fs-numeric">
+          Kitchen fee {formatUsd(listing.kitchenFeeCents)}
+        </p>
+        <p className="fs-numeric">
+          Delivery{" "}
+          {deliveryCents === null ? "—" : formatUsd(deliveryCents)}
+        </p>
+        <p className="fs-numeric">Tip {formatUsd(Math.max(tipCents, 0))}</p>
+        <p className="fs-numeric">
+          Tax {taxCents === null ? "—" : formatUsd(taxCents)}
+        </p>
+        <p className="fs-numeric">
+          Total {totalCents === null ? "—" : formatUsd(totalCents)}
+        </p>
+      </section>
+
+      {stripeFallbackEnabled ? <p>{STRIPE_FALLBACK_COPY}</p> : null}
+      <p>{PAYMENT_UNAVAILABLE_COPY}</p>
+      {message ? <p role="alert">{message}</p> : null}
+
+      <button className={styles.cta} type="submit" disabled={busy || tipCents <= 0}>
+        Save checkout
+      </button>
+    </form>
+  );
+}

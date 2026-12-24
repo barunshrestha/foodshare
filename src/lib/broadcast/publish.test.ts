@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { BROADCAST_WINDOW_MS } from "../config/broadcast.ts";
 import { DomainRuleError } from "../domain/errors.ts";
 import { assertPublishReady, type PublishReadyInput } from "../domain/publish.ts";
 import { kitchenCanPublishFromLicenseCount } from "../kitchen/publish-gate.ts";
@@ -31,7 +32,9 @@ const readyInput: PublishReadyInput = {
     postalCode: "21202",
   },
   windowStartsAt: new Date("2026-12-22T18:00:00.000Z"),
-  windowEndsAt: new Date("2026-12-22T19:00:00.000Z"),
+  windowEndsAt: new Date(
+    new Date("2026-12-22T18:00:00.000Z").getTime() + BROADCAST_WINDOW_MS,
+  ),
 };
 
 describe("broadcast publish gates", () => {
@@ -153,6 +156,18 @@ describe("broadcast publish gates", () => {
     assert.equal("storageKey" in payload, false);
     assert.equal("ocrText" in payload, false);
     assert.equal(payload.neighborhoodPublic, "Mount Vernon");
+  });
+
+  it("accepts a custom publish duration from the form", () => {
+    const customStart = new Date("2026-12-22T18:00:00.000Z");
+    assert.doesNotThrow(() =>
+      assertPublishReady({
+        ...readyInput,
+        windowStartsAt: customStart,
+        windowEndsAt: new Date(customStart.getTime() + 90 * 60 * 1000),
+        windowDurationMinutes: 90,
+      }),
+    );
   });
 
   it("does not return approved, verified, or free-listing copy", () => {

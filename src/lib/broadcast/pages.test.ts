@@ -12,6 +12,10 @@ const managePage = readFileSync(
   new URL("../../app/share/[id]/page.tsx", import.meta.url),
   "utf8",
 );
+const broadcastConfig = readFileSync(
+  new URL("../config/broadcast.ts", import.meta.url),
+  "utf8",
+);
 
 describe("share pages", () => {
   it("asks a signed-out kitchen to sign in", () => {
@@ -27,6 +31,8 @@ describe("share pages", () => {
       "Food price",
       "Kitchen fee",
       "Max portions",
+      "How long this meal stays available",
+      "windowDurationMinutes",
       "Required ingredients",
       "Receipt scan or manual entry",
       "NO_MAJOR_ALLERGENS_LABEL",
@@ -35,6 +41,12 @@ describe("share pages", () => {
     ]) {
       assert.match(shareForm, new RegExp(label));
     }
+    assert.match(shareForm, /formatBroadcastWindowDuration/);
+    assert.match(shareForm, /BROADCAST_WINDOW_MINUTES/);
+    assert.match(shareForm, /BROADCAST_WINDOW_PRESETS/);
+    assert.match(shareForm, /\{minutes\} min/);
+    assert.match(broadcastConfig, /BROADCAST_WINDOW_PRESETS = \[30, 60, 90, 120\]/);
+    assert.equal(shareForm.includes("publish it for one hour"), false);
   });
 
   it("shows remaining portions and time remaining without private identity", () => {

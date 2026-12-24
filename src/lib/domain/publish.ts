@@ -26,6 +26,7 @@ export type PublishReadyInput = {
   kitchenAddress: BaltimoreAddressInput | null;
   windowStartsAt: Date | null;
   windowEndsAt: Date | null;
+  windowDurationMinutes?: number;
 };
 
 export function assertPublishReady(input: PublishReadyInput): void {
@@ -85,5 +86,9 @@ export function assertPublishReady(input: PublishReadyInput): void {
     throw new DomainRuleError("Kitchen address must be in Baltimore, MD.");
   }
 
-  assertPublishedWindow(input.windowStartsAt, input.windowEndsAt);
+  assertPublishedWindow(
+    input.windowStartsAt,
+    input.windowEndsAt,
+    input.windowDurationMinutes,
+  );
 }
