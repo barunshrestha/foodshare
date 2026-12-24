@@ -21,7 +21,7 @@ export default async function PublicKitchenPage({
   if (loadError) {
     return (
       <PlaceholderPage title="Kitchen">
-        <p role="alert">Could not load this kitchen. Try again in a moment.</p>
+        <p className="m-0" role="alert">Could not load this kitchen. Try again in a moment.</p>
       </PlaceholderPage>
     );
   }
@@ -29,7 +29,7 @@ export default async function PublicKitchenPage({
   if (!publicKitchen) {
     return (
       <PlaceholderPage title="Kitchen">
-        <p>No kitchen found for this brand.</p>
+        <p className="m-0">No kitchen found for this brand.</p>
       </PlaceholderPage>
     );
   }

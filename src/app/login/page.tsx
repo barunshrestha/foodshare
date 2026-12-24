@@ -2,7 +2,7 @@ import { LoginForm } from "@/app/login/LoginForm";
 import { getMagicLinkEnvStatus } from "@/lib/auth/config";
 import { getSession } from "@/lib/auth/get-session";
 import { isSignedIn } from "@/lib/auth/session";
-import styles from "./page.module.css";
+import { pageClass, pageTitleClass } from "@/lib/ui/classes";
 
 export default async function LoginPage({
   searchParams,
@@ -14,10 +14,10 @@ export default async function LoginPage({
   const params = await searchParams;
 
   return (
-    <div className={`fs-page ${styles.page}`}>
-      <h1 className={styles.title}>Sign in</h1>
+    <div className={`${pageClass} gap-4`}>
+      <h1 className={pageTitleClass}>Sign in</h1>
       {isSignedIn(session) ? (
-        <p>
+        <p className="m-0 text-body text-ink">
           You are signed in. Kitchen brand stays public; legal identity stays
           private.
         </p>

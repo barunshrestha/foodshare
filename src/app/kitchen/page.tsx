@@ -11,11 +11,11 @@ export default async function KitchenPage() {
   if (!isSignedIn(session)) {
     return (
       <PlaceholderPage title="Your kitchen">
-        <p>
+        <p className="m-0">
           Sign in to manage a kitchen. Public pages will show the kitchen brand,
           not a legal name.
         </p>
-        <p>
+        <p className="m-0">
           <Link href="/login">Sign in</Link>
         </p>
       </PlaceholderPage>
@@ -34,7 +34,7 @@ export default async function KitchenPage() {
   return (
     <PlaceholderPage title="Your kitchen">
       {loadError ? (
-        <p role="alert">
+        <p className="m-0" role="alert">
           Could not load the kitchen profile. Try again in a moment.
         </p>
       ) : (

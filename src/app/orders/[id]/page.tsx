@@ -10,6 +10,13 @@ import {
 } from "@/lib/checkout/copy";
 import { canRecordFakePaid } from "@/lib/checkout/payment";
 import { loadVisibleOrder } from "@/lib/delivery/status";
+import {
+  bodyClass,
+  helperClass,
+  pageClass,
+  pageTitleClass,
+  primaryLinkClass,
+} from "@/lib/ui/classes";
 
 export default async function OrderDetailPage({
   params,
@@ -21,10 +28,12 @@ export default async function OrderDetailPage({
 
   if (!isSignedIn(session)) {
     return (
-      <div className="fs-page">
-        <h1>Order</h1>
-        <p>Sign in to view this order.</p>
-        <Link href="/login">Sign in</Link>
+      <div className={pageClass}>
+        <h1 className={pageTitleClass}>Order</h1>
+        <p className={bodyClass}>Sign in to view this order.</p>
+        <Link className={primaryLinkClass} href="/login">
+          Sign in
+        </Link>
       </div>
     );
   }
@@ -32,8 +41,8 @@ export default async function OrderDetailPage({
   const order = await loadVisibleOrder({ orderId: id, userId: session.userId });
   if (!order) {
     return (
-      <div className="fs-page">
-        <h1>Order not found</h1>
+      <div className={pageClass}>
+        <h1 className={pageTitleClass}>Order not found</h1>
         <Link href="/orders">Back to orders</Link>
       </div>
     );
@@ -43,43 +52,49 @@ export default async function OrderDetailPage({
   const overdue = order.deliveryStatus === "ready_overdue";
 
   return (
-    <div className="fs-page">
-      <h1>{order.title}</h1>
-      <p>
+    <div className={pageClass}>
+      <h1 className={pageTitleClass}>{order.title}</h1>
+      <p className={bodyClass}>
         {order.portions} · {order.fulfillment}
         {order.deliveryProvider
           ? ` · ${order.deliveryProvider === "doordash" ? "DoorDash" : "Uber Eats"}`
           : ""}
       </p>
-      <p>Payment: {paid ? "recorded" : PAYMENT_UNAVAILABLE_COPY}</p>
-      {order.deliveryStatus ? <p>Delivery status: {order.deliveryStatus}</p> : null}
-      {order.quoteSource === "stub" ? <p>Delivery quote is an estimate.</p> : null}
+      <p className={bodyClass}>
+        Payment: {paid ? "recorded" : PAYMENT_UNAVAILABLE_COPY}
+      </p>
+      {order.deliveryStatus ? (
+        <p className={bodyClass}>Delivery status: {order.deliveryStatus}</p>
+      ) : null}
+      {order.quoteSource === "stub" ? (
+        <p className={helperClass}>Delivery quote is an estimate.</p>
+      ) : null}
       {order.foodSubtotalCents !== null ? (
-        <p className="fs-numeric">Food {formatUsd(order.foodSubtotalCents)}</p>
+        <p className="m-0 fs-numeric">Food {formatUsd(order.foodSubtotalCents)}</p>
       ) : null}
       {order.kitchenFeeCents !== null ? (
-        <p className="fs-numeric">Kitchen fee {formatUsd(order.kitchenFeeCents)}</p>
+        <p className="m-0 fs-numeric">Kitchen fee {formatUsd(order.kitchenFeeCents)}</p>
       ) : null}
       {order.deliveryCents !== null ? (
-        <p className="fs-numeric">Delivery {formatUsd(order.deliveryCents)}</p>
+        <p className="m-0 fs-numeric">Delivery {formatUsd(order.deliveryCents)}</p>
       ) : null}
       {order.tipCents !== null ? (
-        <p className="fs-numeric">Tip {formatUsd(order.tipCents)}</p>
+        <p className="m-0 fs-numeric">Tip {formatUsd(order.tipCents)}</p>
       ) : null}
       {order.taxCents !== null ? (
-        <p className="fs-numeric">Tax {formatUsd(order.taxCents)}</p>
+        <p className="m-0 fs-numeric">Tax {formatUsd(order.taxCents)}</p>
       ) : null}
       {order.totalCents !== null ? (
-        <p className="fs-numeric">Total {formatUsd(order.totalCents)}</p>
+        <p className="m-0 fs-numeric">Total {formatUsd(order.totalCents)}</p>
       ) : null}
       {order.viewerRole === "buyer" && order.buyerDropoff ? (
-        <p>Drop-off: {order.buyerDropoff}</p>
+        <p className={bodyClass}>Drop-off: {order.buyerDropoff}</p>
       ) : null}
       {order.viewerRole === "kitchen" && order.kitchenPickup ? (
-        <p>Pickup: {order.kitchenPickup}</p>
+        <p className={bodyClass}>Pickup: {order.kitchenPickup}</p>
       ) : null}
       {order.viewerRole === "buyer" && overdue ? (
-        <p>{BUYER_NOT_READY_COPY}</p>
+        <p className={helperClass}>{BUYER_NOT_READY_COPY}</p>
       ) : null}
       {order.viewerRole === "kitchen" && order.fulfillment === "delivery" ? (
         <ReadyForPickupSlider

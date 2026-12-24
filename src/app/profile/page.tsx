@@ -10,16 +10,16 @@ export default async function ProfilePage() {
     <PlaceholderPage title="Profile">
       {isSignedIn(session) ? (
         <>
-          <p>
+          <p className="m-0">
             Signed in. Public kitchen brand:{" "}
             {session.publicKitchenBrand?.brandName ?? "Not set"}
           </p>
-          <p>Legal name, email, phone, and street address stay private.</p>
+          <p className="m-0">Legal name, email, phone, and street address stay private.</p>
           <BaltimoreAddressForm />
         </>
       ) : (
         <>
-          <p>
+          <p className="m-0">
             You are signed out. Sign in to keep a private profile. Public
             surfaces show kitchen brands only.
           </p>
